@@ -1,8 +1,9 @@
 export type Track = {
   title: string;
   artist: string;
-  youtubeId: string;
+  youtubeId: string | null;
   note: string;
+  pending?: boolean;
 };
 export type RevealItem = { label: string; symbol: string; text: string };
 export type NhoaExperience =
@@ -19,11 +20,13 @@ export type NhoaExperience =
       kind: "quiz";
       questions: { text: string; answers: string[] }[];
       results: { title: string; text: string }[];
+      retryLabel?: string;
     }
   | { kind: "generator"; label: string; button: string; entries: string[] }
   | { kind: "memory"; symbols: string[] }
   | {
       kind: "adventure";
+      label?: string;
       nodes: { text: string; choices: { label: string; next: number }[] }[];
     }
   | {
@@ -49,8 +52,19 @@ export type NhoaExperience =
       heading: string;
       rows: { label: string; value: string }[];
       footer: string;
+      admission?: string;
     }
-  | { kind: "letter"; label: string; paragraphs: string[]; closing: string };
+  | {
+      kind: "letter";
+      label: string;
+      paragraphs: string[];
+      closing: string;
+      finale?: {
+        tracks: Track[];
+        collection: { day: number; track: Track }[];
+        spotifyUrl: string | null;
+      };
+    };
 
 export type NhoaDay = {
   day: number;

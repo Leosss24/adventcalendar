@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nhoaDays, resolveNhoaDay } from "../lib/nhoa-days.ts";
+import { nhoaDays, nhoaMusicPlan, nhoaMusicCollection, resolveNhoaDay } from "../lib/nhoa-days.ts";
 
 assert.deepEqual(
   nhoaDays.map((d) => d.day),
@@ -23,7 +23,10 @@ for (const day of nhoaDays) {
   kinds.add(e.kind);
   if (e.kind === "music") {
     assert.ok(e.tracks.length > 0);
-    for (const t of e.tracks) assert.match(t.youtubeId, /^[A-Za-z0-9_-]{11}$/);
+    for (const t of e.tracks) {
+      if (t.pending) assert.equal(t.youtubeId, null);
+      else assert.match(t.youtubeId, /^[A-Za-z0-9_-]{11}$/);
+    }
   }
   if (e.kind === "adventure") {
     for (const n of e.nodes)
@@ -73,6 +76,33 @@ for (const day of nhoaDays) {
   assert.equal(resolveNhoaDay("nhoa", edited).message, edited.message);
 }
 assert.ok(kinds.size >= 12, "Insufficient variety");
+const playable = Object.values(nhoaMusicPlan).flat().filter((t) => t.youtubeId);
+assert.equal(new Set(playable.map((t) => t.youtubeId)).size, playable.length, "Repeated gift song");
+assert.equal(nhoaMusicPlan[17].length, 2);
+assert.equal(nhoaMusicPlan[24].length, 2);
+assert.equal(nhoaMusicCollection.length, Object.values(nhoaMusicPlan).flat().length);
+const finale = nhoaDays[23].experience;
+assert.equal(finale.kind, "letter");
+assert.equal(finale.finale.collection, nhoaMusicCollection);
+assert.equal(finale.finale.tracks, nhoaMusicPlan[24]);
+assert.equal(finale.finale.spotifyUrl, null, "A playlist was invented");
+const cats = nhoaDays[22].experience;
+assert.equal(cats.kind, "letter");
+assert.match(cats.closing, /Nala «Nalito»/);
+assert.match(cats.closing, /Coco «Cocaino»/);
+assert.match(nhoaDays[8].message, /sábado al mediodía/);
+assert.match(nhoaDays[10].message, /02:00.*02:30|dos y las dos y media/);
+assert.match(nhoaDays[20].message, /Baskonia.*socia/);
+assert.match(nhoaDays[1].message, /Freddie.*Fred.*Fre/);
+const old17 = {
+  day: 17,
+  title: "Duelo sin daño a la dignidad",
+  message: "La cara A quiere gasolina. La cara B dice que salió el sol. Tú puedes elegir sin hacer una declaración pública de gustos musicales.\nEl sandungueo también es cultura. Lo pone en las instrucciones, así que es jurídicamente vinculante en este navegador.",
+};
+assert.equal(resolveNhoaDay("nhoa", old17).title, nhoaDays[16].title);
+const personal17 = { ...old17, message: "Un texto personal de Leo." };
+assert.equal(resolveNhoaDay("nhoa", personal17), personal17);
+assert.equal(resolveNhoaDay("mery", old17), old17);
 const journal = JSON.parse(
   readFileSync(
     new URL("../drizzle/meta/_journal.json", import.meta.url),

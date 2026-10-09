@@ -1,5 +1,60 @@
 /* Nhoa's daily objects: night-paper, frozen ink and little mint lights.
    Variables follow the selected calendar theme, including Christmas. */
+.track-list button:disabled {
+  cursor: default;
+  opacity: 1;
+  border-style: dashed;
+  color: var(--day-muted);
+}
+.track-list .track-pending {
+  font: 9px/1.4 Arial, sans-serif;
+  letter-spacing: .06em;
+  color: var(--day-light);
+}
+.nhoa-final-collection {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px solid var(--day-line);
+  min-width: 0;
+}
+.nhoa-final-collection h3 {
+  font: 24px/1.2 Georgia, serif;
+  color: var(--day-accent);
+  margin: 8px 0 12px;
+}
+.nhoa-catalogue { margin-top: 28px; }
+.nhoa-catalogue ol { list-style: none; padding: 0; margin: 16px 0; }
+.nhoa-catalogue li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--day-line);
+  font: 13px/1.5 Arial, sans-serif;
+}
+.nhoa-catalogue b { display: block; overflow-wrap: anywhere; }
+.nhoa-catalogue small { display: block; color: var(--day-muted); margin-top: 3px; }
+.catalogue-day, .catalogue-pending { font: 9px/1.5 Arial, sans-serif; color: var(--day-light); }
+.nhoa-catalogue a { color: var(--day-light); padding: 9px; border: 1px solid var(--day-line); border-radius: 50%; }
+.spotify-gift {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px;
+  margin-top: 22px;
+  background: var(--day-panel);
+  border: 1px solid var(--day-line);
+  border-radius: 10px;
+  color: var(--day-light);
+}
+.spotify-gift h3 { font-size: 21px; margin-top: 0; }
+.spotify-gift p { font: 13px/1.6 Arial, sans-serif; color: var(--day-muted); margin: 0; }
+.spotify-gift > a { grid-column: 1/-1; justify-self: start; }
+@media (max-width: 420px) {
+  .track-list .track-pending { font-size: 8px; }
+  .spotify-gift { padding: 15px; }
+}
 .nhoa-surprise,
 .nhoa-design-preview {
   --day-bg: #0b0c11;

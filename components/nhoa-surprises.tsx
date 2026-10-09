@@ -13,7 +13,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import type { NhoaExperience, RevealItem, Track } from "@/lib/nhoa-types";
+import type { NhoaExperience, RevealItem } from "@/lib/nhoa-types";
 
 type Kind = NhoaExperience["kind"];
 type Spec<K extends Kind> = Extract<NhoaExperience, { kind: K }>;
@@ -61,14 +61,16 @@ function Music({ label, tracks }: Spec<"music">) {
         <small>NO REBOBINAR LA DIGNIDAD</small>
       </div>
       <p className="interaction-hint">
-        Elige una canción para cargar el reproductor. Sin reproducción
-        automática.
+        {tracks.some((t) => t.youtubeId)
+          ? "Elige una canción para cargar el reproductor. Sin reproducción automática."
+          : "Cinta reservada. Las canciones aparecerán aquí cuando esté cerrada la selección."}
       </p>
       <div className="track-list">
         {tracks.map((t, i) => (
           <button
             type="button"
-            key={t.youtubeId}
+            key={`${i}-${t.title}`}
+            disabled={!t.youtubeId}
             aria-pressed={selected === i}
             onClick={() => setSelected(i)}
           >
@@ -79,11 +81,11 @@ function Music({ label, tracks }: Spec<"music">) {
               <b>{t.title}</b>
               <small>{t.artist}</small>
             </span>
-            {selected === i ? <Headphones size={17} /> : <Play size={17} />}
+            {!t.youtubeId ? <span className="track-pending">PENDIENTE</span> : selected === i ? <Headphones size={17} /> : <Play size={17} />}
           </button>
         ))}
       </div>
-      {track && (
+      {track?.youtubeId && (
         <div className="selected-track">
           <p role="status">{track.note}</p>
           <div className="nhoa-player">
@@ -203,7 +205,7 @@ function Certificate({ label, heading, lines, footer }: Spec<"certificate">) {
     </div>
   );
 }
-function Quiz({ questions, results }: Spec<"quiz">) {
+function Quiz({ questions, results, retryLabel }: Spec<"quiz">) {
   const [answers, setAnswers] = useState<number[]>([]);
   const question = questions[answers.length];
   const score = answers.reduce((a, b) => a + b, 0);
@@ -242,7 +244,7 @@ function Quiz({ questions, results }: Spec<"quiz">) {
       ) : (
         <>
           <Result title={result.title} text={result.text} />
-          <Again onClick={() => setAnswers([])} label="Recalibrar mi borde" />
+          <Again onClick={() => setAnswers([])} label={retryLabel ?? "Recalibrar mi borde"} />
         </>
       )}
     </div>
@@ -374,13 +376,13 @@ function Memory({ symbols }: Spec<"memory">) {
     </div>
   );
 }
-function Adventure({ nodes }: Spec<"adventure">) {
+function Adventure({ nodes, label }: Spec<"adventure">) {
   const [step, setStep] = useState(0);
   const node = nodes[step];
   return (
     <div className="nhoa-adventure">
       <Moon size={36} />
-      <p className="micro-label">AVENTURA DE RADIO LIMITADO</p>
+      <p className="micro-label">{label ?? "AVENTURA DE RADIO LIMITADO"}</p>
       <p className="adventure-story" role="status">
         {node.text}
       </p>
@@ -667,13 +669,16 @@ function Stars({ messages, final }: Spec<"stars">) {
     </div>
   );
 }
-function Ticket({ heading, rows, footer }: Spec<"ticket">) {
+function Ticket({ heading, rows, footer, admission }: Spec<"ticket">) {
   const [admitted, setAdmitted] = useState(false);
   return (
     <div className="nhoa-ticket">
       <div className="ticket-main">
-        <Headphones size={32} />
-        <p className="micro-label">ENTRADA ÚNICA · AFORO SELECTIVO</p>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" />
+          <path d="M3 16h26M16 3v26M7 6c10 5 10 15 0 20M25 6c-10 5-10 15 0 20" />
+        </svg>
+        <p className="micro-label">ABONO SENTIMENTAL · CERO EXÁMENES</p>
         <h3>{heading}</h3>
         <dl>
           {rows.map((r) => (
@@ -690,25 +695,11 @@ function Ticket({ heading, rows, footer }: Spec<"ticket">) {
           disabled={admitted}
         >
           {admitted ? <Check size={16} /> : <Play size={16} />}
-          {admitted ? "Acceso concedido" : "Validar entrada"}
+          {admitted ? "Abono validado" : "Validar abono"}
         </button>
         {admitted && (
           <div className="ticket-links" role="status">
-            <p>Tu asiento te espera. Elige el cartel:</p>
-            <a
-              href="https://www.youtube.com/watch?v=1q6D34_xYRM"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Berri Txarrak ↗
-            </a>
-            <a
-              href="https://www.youtube.com/watch?v=h_W5X7PpcVg"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Bad Gyal ↗
-            </a>
+            <p>{admission ?? "Tu asiento imaginario te espera. Sin obligaciones."}</p>
           </div>
         )}
       </div>
@@ -721,7 +712,37 @@ function Ticket({ heading, rows, footer }: Spec<"ticket">) {
     </div>
   );
 }
-function Letter({ label, paragraphs, closing }: Spec<"letter">) {
+function FinalCollection({ tracks, collection, spotifyUrl }: NonNullable<Spec<"letter">["finale"]>) {
+  // Only accept an actual Spotify playlist link; no placeholder anchors.
+  const spotify = spotifyUrl && /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?playlist\/[A-Za-z0-9]+(?:\?.*)?$/.test(spotifyUrl)
+    ? spotifyUrl : null;
+  return (
+    <section className="nhoa-final-collection" aria-label="Banda sonora del calendario">
+      <p className="micro-label">EL ÚLTIMO LADO DE LA CINTA</p>
+      <h3>Dos canciones más. Y todo lo demás.</h3>
+      <p className="interaction-hint">Para terminar, dos temas nuevos. Después te llevas la lista completa: nada de buscar entre veinticuatro puertas.</p>
+      <Music kind="music" label="Mixtape final · Las dos últimas" tracks={tracks} />
+      <div className="nhoa-catalogue">
+        <h3>Tu banda sonora, puerta a puerta</h3>
+        <ol>
+          {collection.map(({ day, track }, i) => (
+            <li key={`${day}-${i}`}>
+              <span className="catalogue-day">DÍA {String(day).padStart(2, "0")}</span>
+              <div><b>{track.title}</b><small>{track.artist}</small></div>
+              {track.youtubeId ? <a href={`https://www.youtube.com/watch?v=${track.youtubeId}`} target="_blank" rel="noreferrer" aria-label={`Escuchar ${track.title} en YouTube`}><Play size={16} /></a> : <span className="catalogue-pending">Por elegir</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="spotify-gift">
+        <Headphones size={24} aria-hidden="true" />
+        <div><h3>Una lista solo para ti</h3><p>{spotify ? "Todas las canciones, juntas en Spotify. Para cuando te apetezca volver." : "La lista personalizada está en preparación. Aquí aparecerá su enlace cuando esté lista."}</p></div>
+        {spotify && <a className="nhoa-button" href={spotify} target="_blank" rel="noreferrer">Abrir tu lista en Spotify <ArrowRight size={15} /></a>}
+      </div>
+    </section>
+  );
+}
+function Letter({ label, paragraphs, closing, finale }: Spec<"letter">) {
   const [opened, setOpened] = useState(false);
   return (
     <div className="nhoa-letter">
@@ -734,7 +755,7 @@ function Letter({ label, paragraphs, closing }: Spec<"letter">) {
         >
           <span className="envelope-fold" aria-hidden="true" />
           <span className="envelope-seal" aria-hidden="true">
-            N
+            {finale ? "N" : "🐾"}
           </span>
           <b>{label}</b>
           <small>
@@ -748,9 +769,10 @@ function Letter({ label, paragraphs, closing }: Spec<"letter">) {
             <p key={p}>{p}</p>
           ))}
           <p className="letter-closing">{closing}</p>
-          <span className="letter-signature">24 / 24</span>
+          {finale && <span className="letter-signature">24 / 24</span>}
         </article>
       )}
+      {opened && finale && <FinalCollection {...finale} />}
     </div>
   );
 }

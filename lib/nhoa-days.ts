@@ -41,6 +41,40 @@ const tracks: Record<string, Track> = {
   },
 };
 
+// Musical editorial plan: Leo chooses every replacement. Never invent video IDs
+// or a Spotify playlist. A null ID is rendered as a non-playable reserved slot.
+const pendingTrack = (title: string): Track => ({
+  title,
+  artist: "Selección pendiente",
+  youtubeId: null,
+  pending: true,
+  note: "Esta canción todavía está esperando su elección. Sin relleno y sin repetir por accidente.",
+});
+export const nhoaMusicPlan = {
+  1: [tracks.zerbait],
+  3: [tracks.gasolina, tracks.sol],
+  6: [tracks.ikusi],
+  10: [tracks.fiebre],
+  14: [tracks.aldapan],
+  17: [pendingTrack("Cara A · Por elegir"), pendingTrack("Cara B · Por elegir")],
+  24: [pendingTrack("Penúltima canción · Por elegir"), pendingTrack("Última canción · Por elegir")],
+} satisfies Record<number, Track[]>;
+export const nhoaSpotifyPlaylistUrl: string | null = null;
+export const nhoaMusicCollection = Object.entries(nhoaMusicPlan).flatMap(
+  ([number, selection]) => selection.map((track) => ({ day: Number(number), track })),
+);
+
+// Upgrade only verbatim copies of our previous proposals saved in Admin.
+// Any personalized title or message still wins; no database edits are needed.
+const previousNhoaProposals: Record<number, [string, string]> = {
+  2: ["El tribunal de los perros", "Hoy te toca impartir justicia. Hay tres sospechosos y absolutamente ninguna intención de ser imparcial.\n**Abre sus expedientes.** La objetividad está sobrevalorada cuando hay patas."],
+  9: ["A ver dónde estaba el perro", "Un pequeño ejercicio de memoria. Sin notas, sin cronómetro y sin un señor diciendo que tienes que mejorar.\nEncuentra las cuatro parejas. Si tardas, diremos que estabas disfrutando del diseño."],
+  11: ["Una aventura sin salir de casa", "Hoy vas a protagonizar una aventura. No te asustes: la distancia máxima al sofá está controlada.\nToma decisiones importantes. O decisiones de estar por casa, que también agotan."],
+  17: ["Duelo sin daño a la dignidad", "La cara A quiere gasolina. La cara B dice que salió el sol. Tú puedes elegir sin hacer una declaración pública de gustos musicales.\nEl sandungueo también es cultura. Lo pone en las instrucciones, así que es jurídicamente vinculante en este navegador."],
+  21: ["Entrada para el Sofá Arena", "La cola es corta, los baños están cerca y nadie te va a levantar el móvil delante de la cara.\nConcierto doméstico: elige Berri Txarrak o Bad Gyal. El cartel no teme a las contradicciones."],
+  23: ["La cinta para después", "Penúltima puerta. He reunido las canciones para que no tengas que hacer arqueología del calendario.\nPuedes volver a la primera o saltar directamente a Bad Gyal. No voy a auditar tus decisiones. Tengo suficiente con mis archivos."],
+};
+
 const day = (
   number: number,
   title: string,
@@ -95,29 +129,29 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
   },
   day(
     2,
-    "El tribunal de los perros",
+    "Freddie contra el mundo",
     "Contenido de calidad",
-    "Hoy te toca impartir justicia. Hay tres sospechosos y absolutamente ninguna intención de ser imparcial.\n**Abre sus expedientes.** La objetividad está sobrevalorada cuando hay patas.",
+    "Hoy el tribunal se reúne por Freddie. Fred. Fre. Mi perro, según yo; tu perro, según la aburrida realidad administrativa.\n**Abre los expedientes.** Son cargos imaginarios: no tengo pruebas de nada y tampoco intención de ser imparcial.",
     {
       kind: "files",
-      label: "Juzgado de asuntos peludos",
+      label: "Expediente FRE · Custodia sentimental compartida",
       verdict:
-        "ABSUELTOS. Todos. La jueza ha perdido cualquier apariencia de neutralidad.",
+        "FREDDIE, ABSUELTO. La jueza lo quiere, el fiscal también y el perro ni siquiera sabe que existe este juicio. Mi perro. Bueno, vale: el tuyo.",
       items: [
         {
-          label: "El ladrón de calcetines",
+          label: "Freddie · Identidad oficial",
           symbol: "🐕",
-          text: "Cargo: hurto textil. Defensa: pensaba que era un juguete. Prueba decisiva: tiene esa cara. No hay más preguntas.",
+          text: "Cargo imaginario: monopolizar la atención. Defensa: es Freddie. El tribunal considera que esto ya es un argumento jurídico completo.",
         },
         {
-          label: "El ocupa del sofá",
+          label: "Fred · Alias de confianza",
           symbol: "🐶",
-          text: "Cargo: apropiación de cojines. Defensa: llegó primero. Tiene cuatro patas, pero tú puedes sentarte en el suelo. Caso complicado.",
+          text: "Cargo imaginario: provocar que yo diga «mi perro» con una seguridad documental bastante discutible. La propietaria puede protestar. Se admitirá su protesta mientras acariciamos al acusado.",
         },
         {
-          label: "El destructor de zapatillas",
+          label: "Fre · Versión de bolsillo",
           symbol: "🐾",
-          text: "Cargo: rediseño no autorizado de calzado. Defensa: eran feas. El tribunal reconoce cierto criterio estético.",
+          text: "Cargo imaginario: tener tres nombres y conseguir que todos sean mejores que cualquier contraseña. Prueba decisiva: sigue siendo el mismo perro. Contenido de calidad, sin apelación.",
         },
       ],
     },
@@ -130,7 +164,7 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
     {
       kind: "music",
       label: "Mixtape 01 · Perreo de archivo",
-      tracks: [tracks.gasolina, tracks.sol],
+      tracks: nhoaMusicPlan[3],
     },
   ),
   day(
@@ -208,7 +242,7 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
     {
       kind: "music",
       label: "Guitarras antes que villancicos",
-      tracks: [tracks.ikusi],
+      tracks: nhoaMusicPlan[6],
     },
   ),
   day(
@@ -250,7 +284,7 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
       entries: [
         "Tengo un compromiso inaplazable con la parte horizontal de mi casa.",
         "Estoy esperando una entrega. De energía. Lleva semanas de retraso.",
-        "Mi perro imaginario ha solicitado que me quede. Hay que respetar sus necesidades.",
+        "Freddie ha presentado una solicitud de atención prioritaria. Es mi perro. Tu perro. Nuestro conflicto administrativo favorito.",
         "He alcanzado el límite de palabras de hoy. Esta explicación es un gasto extraordinario.",
         "Estoy realizando una auditoría de mantas. El procedimiento exige inmovilidad.",
         "Tengo que escuchar una canción en euskera y mirar al vacío con intensidad.",
@@ -259,10 +293,23 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
   ),
   day(
     9,
-    "A ver dónde estaba el perro",
-    "Juego de parejas",
-    "Un pequeño ejercicio de memoria. Sin notas, sin cronómetro y sin un señor diciendo que tienes que mejorar.\nEncuentra las cuatro parejas. Si tardas, diremos que estabas disfrutando del diseño.",
-    { kind: "memory", symbols: ["🐕", "🐾", "🎧", "🌙"] },
+    "Sábado, mediodía. Dos patatas.",
+    "Valorant · Dúo de riesgo moderado",
+    "Hay parejas que dedican el sábado al mediodía a hacer cosas productivas. Nosotros jugamos a Valorant y ofrecemos al rango una experiencia experimental.\n**Prepara la siguiente partida.** Nuestra puntería puede fallar; la cita de los sábados tiene bastante más precisión.",
+    {
+      kind: "quiz",
+      retryLabel: "Otra partida. Qué puede salir mal.",
+      questions: [
+        { text: "Es sábado al mediodía. ¿El plan?", answers: ["Valorant contigo. El rango que se apañe.", "Entrenar la puntería antes. Suena sospechosamente serio.", "Entrar y confiar en que hoy las patatas vengan mejor cocinadas."] },
+        { text: "La ronda se complica. ¿Diagnóstico?", answers: ["Nos falta coordinación. Un concepto precioso.", "El rival ha cometido la grosería de apuntar bien.", "Patata yo, patata tú. Agricultura cooperativa."] },
+        { text: "¿Qué salvamos del marcador?", answers: ["Que hemos jugado juntos.", "Las risas. El informe de bajas mejor no lo imprimimos.", "El sábado siguiente. Evidentemente reincidiremos."] },
+      ],
+      results: [
+        { title: "Dúo estable. Rango discutible.", text: "No prometemos subir. Sí repetir el plan contigo. A estas alturas eso tiene más mérito que una buena estadística." },
+        { title: "Táctica: pasarlo bien y negar las pruebas.", text: "La partida no se ha perdido: se ha convertido en material para la siguiente broma del sábado." },
+        { title: "Patatas de confianza.", text: "Dos jugadores, pocas garantías competitivas y una cita al mediodía que merece conservarse. GG. Más o menos." },
+      ],
+    },
   ),
   day(
     10,
@@ -272,44 +319,38 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
     {
       kind: "music",
       label: "Una pequeña subida de temperatura",
-      tracks: [tracks.fiebre],
+      tracks: nhoaMusicPlan[10],
     },
   ),
   day(
     11,
-    "Una aventura sin salir de casa",
-    "Elige tu propio cansancio",
-    "Hoy vas a protagonizar una aventura. No te asustes: la distancia máxima al sofá está controlada.\nToma decisiones importantes. O decisiones de estar por casa, que también agotan.",
+    "Radio Nhoa · Edición de madrugada",
+    "Entre las 02:00 y las 02:30",
+    "A veces sales de fiesta y llega uno de esos audios avisando de que vuelves a casa. Entre las dos y las dos y media: tu franja de emisión, sin patrocinadores.\nNo he puesto aquí ninguno de tus audios. Esto es una pequeña recreación en texto del servicio de noticias que sí me gusta recibir.",
     {
       kind: "adventure",
+      label: "RADIO NHOA · BOLETÍN DE VUELTA A CASA",
       nodes: [
         {
-          text: "Son las diez de la noche. Una notificación propone «hacer algo». ¿Qué haces?",
+          text: "Noche de fiesta. Llega tu aviso de vuelta a casa. La radio más pequeña del mundo acaba de iniciar la emisión. ¿Qué hacemos?",
           choices: [
-            { label: "Investigar qué significa «algo»", next: 1 },
-            { label: "Defender el sofá", next: 2 },
+            { label: "Escuchar el parte de vuelta", next: 1 },
+            { label: "Consultar el horario de emisión", next: 2 },
           ],
         },
         {
-          text: "El plan incluye salir y hablar con gente. Una emboscada bastante obvia.",
+          text: "No hacen falta locutora profesional, sintonía ni una dicción premiada. Me gusta que me avises. Ya está: esa era toda la noticia importante.",
           choices: [
-            { label: "¿Hay algún perro?", next: 3 },
-            { label: "Retirada estratégica", next: 2 },
+            { label: "Ir al cierre de emisión", next: 3 },
+            { label: "¿Y el horario?", next: 2 },
           ],
         },
         {
-          text: "Has elegido manta, canción y cero explicaciones. Final: heroína del descanso. El reino puede esperar a mañana.",
-          choices: [],
+          text: "Entre las 02:00 y las 02:30, aproximadamente. Una franja muy específica para un medio de comunicación con una audiencia de uno. Estoy bastante contento con la programación.",
+          choices: [{ label: "Cerrar el boletín", next: 3 }],
         },
         {
-          text: "No hay perro. Hay alguien que dice «solo una copa». La amenaza se agrava.",
-          choices: [
-            { label: "Volver a la civilización: el sofá", next: 2 },
-            { label: "Negociar una salida de 20 minutos", next: 4 },
-          ],
-        },
-        {
-          text: "Sales, saludas y vuelves pronto. Final: diplomacia de alto nivel. Nadie ha conseguido secuestrar tu noche.",
+          text: "Fin del boletín. Gracias por el aviso. Vuelve tranquila; lo siguiente puede ser dormir. Esta emisora no exige horas extra ni un discurso de despedida.",
           choices: [],
         },
       ],
@@ -368,7 +409,7 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
     {
       kind: "music",
       label: "Desvío musical · Huntza",
-      tracks: [tracks.aldapan],
+      tracks: nhoaMusicPlan[14],
     },
   ),
   day(
@@ -407,13 +448,13 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
   ),
   day(
     17,
-    "Duelo sin daño a la dignidad",
-    "Dos clásicos. Cero neutralidad.",
-    "La cara A quiere gasolina. La cara B dice que salió el sol. Tú puedes elegir sin hacer una declaración pública de gustos musicales.\nEl sandungueo también es cultura. Lo pone en las instrucciones, así que es jurídicamente vinculante en este navegador.",
+    "Otra cinta. No la misma otra vez.",
+    "Dos canciones nuevas · En preparación",
+    "Aquí iba a aparecer la misma música del día 3. Hemos detectado el intento de reciclar el regalo y el departamento de control de calidad ha intervenido.\nEsta cinta tendrá dos canciones distintas. La selección sigue en preparación: tu paciencia ya está haciendo bastante trabajo sin tener que escuchar el mismo regalo dos veces.",
     {
       kind: "music",
-      label: "Mixtape 02 · Elige tu bando",
-      tracks: [tracks.sol, tracks.gasolina],
+      label: "Mixtape 02 · Dos huecos, cero reciclaje",
+      tracks: nhoaMusicPlan[17],
     },
   ),
   day(
@@ -487,20 +528,21 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
   ),
   day(
     21,
-    "Entrada para el Sofá Arena",
-    "Concierto de aforo selectivo",
-    "La cola es corta, los baños están cerca y nadie te va a levantar el móvil delante de la cara.\nConcierto doméstico: elige Berri Txarrak o Bad Gyal. El cartel no teme a las contradicciones.",
+    "Baskonia · Abono a tu manera",
+    "Exsocia. Afición sin examen.",
+    "Te gusta Baskonia y fuiste socia. No hace falta seguir cada partido ni memorizar la clasificación para conservar ese sitio.\nHoy recuperamos un abono simbólico: afición a tu ritmo, cero exámenes sorpresa de baloncesto. Ni yo me atrevería a poner deberes en este calendario.",
     {
       kind: "ticket",
-      heading: "SOFÁ ARENA",
+      heading: "BASKONIA, A TU RITMO",
       rows: [
         { label: "Asistente", value: "Nhoa" },
-        { label: "Zona", value: "Manta VIP" },
-        { label: "Hora", value: "Cuando te apetezca" },
-        { label: "Dress code", value: "Comodidad radical" },
+        { label: "Vínculo", value: "Exsocia del club" },
+        { label: "Seguimiento", value: "Cuando te apetezca" },
+        { label: "Obligaciones", value: "Ningún examen de triples" },
       ],
       footer:
-        "Entrada simbólica. No incluye recinto, transporte ni ganas de socializar. Afortunadamente.",
+        "Abono de broma, no una entrada real ni un documento del club. No da acceso a partidos; sí permiso para que te guste sin justificar cuánto lo sigues.",
+      admission: "ABONO SENTIMENTAL VALIDADO. Puedes alegrarte si ganan, protestar si pierden y preguntar qué ha pasado sin que nadie te retire el carnet imaginario.",
     },
   ),
   day(
@@ -532,20 +574,19 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
   ),
   day(
     23,
-    "La cinta para después",
-    "Una pequeña recopilación",
-    "Penúltima puerta. He reunido las canciones para que no tengas que hacer arqueología del calendario.\nPuedes volver a la primera o saltar directamente a Bad Gyal. No voy a auditar tus decisiones. Tengo suficiente con mis archivos.",
+    "Comunicado del Gobierno Felino",
+    "Nala y Coco · Comparecencia extraordinaria",
+    "No conoces en persona a Nala y Coco, pero ya los llamas «mis gatos». El Gobierno Felino ha decidido pronunciarse sobre esta apropiación de patrimonio peludo.\n**Abre el comunicado.** Texto imaginario, por supuesto: no hemos conseguido que dejen una huella legible en el teclado.",
     {
-      kind: "music",
-      label: "Nhoa · Lado B de diciembre",
-      tracks: [
-        tracks.zerbait,
-        tracks.ikusi,
-        tracks.aldapan,
-        tracks.fiebre,
-        tracks.gasolina,
-        tracks.sol,
+      kind: "letter",
+      label: "Comunicado conjunto · Gobierno Felino",
+      paragraphs: [
+        "A la atención de Nhoa: hemos tenido noticia de que te refieres a nosotros como «mis gatos» sin haber completado la visita diplomática. Un procedimiento atrevido. Nos interesa.",
+        "No lo consideramos un problema. Nos resulta coherente que Leo diga «mi perro» hablando de Freddie y que tú respondas ampliando tu inventario felino. La propiedad afectiva de esta casa funciona bastante mal, pero con entusiasmo.",
+        "Se concede reconocimiento provisional como humana de nuestra delegación. No incluye obediencia, disponibilidad para caricias ni una respuesta rápida. Esas condiciones también parecen encajarte bastante bien.",
+        "Queda pendiente conocernos. Hasta entonces puedes seguir diciendo «mis gatos». Cualquier reclamación será atendida después de la siesta y antes de la siguiente, si se produce un hueco administrativo.",
       ],
+      closing: "Firmado: Nala «Nalito», Secretaría de Asuntos Propios. Coco «Cocaino», Ministerio de No Dar Explicaciones. Gobierno Felino. Sin sello: nos lo hemos quedado.",
     },
   ),
   day(
@@ -563,7 +604,12 @@ Así que Berri Txarrak. _Ya se me ocurrirá algo._ Quedan 23 días más.`,
         "Si una de estas puertas te acompañó un rato, la misión está cumplida. Y si un perro te gustó más que todo lo demás, aceptaré la derrota con elegancia. Más o menos.",
       ],
       closing:
-        "Eguberri on, Ainhoa. Ahora sí: puedes cerrar todas las pestañas e irte a dormir.",
+        "Eguberri on, Ainhoa. Antes de irte a dormir, dos canciones más. Evidentemente tenía que molestarte un poco hasta el final.",
+      finale: {
+        tracks: nhoaMusicPlan[24],
+        collection: nhoaMusicCollection,
+        spotifyUrl: nhoaSpotifyPlaylistUrl,
+      },
     },
   ),
 ];
@@ -583,7 +629,18 @@ export function resolveNhoaDay<
     !stored.title ||
     (stored.title === "Una sorpresa para ti" &&
       stored.message === "Este rincón está esperando su historia.");
+  const previous = previousNhoaProposals[stored.day];
+  const unchangedPrevious = previous && stored.title === previous[0] && stored.message === previous[1];
   if (empty) return { ...stored, ...proposed };
+  if (unchangedPrevious)
+    return {
+      ...proposed,
+      ...stored,
+      title: proposed.title,
+      message: proposed.message,
+      category: proposed.category,
+      experience: proposed.experience,
+    };
   // A different authored title opts out of the proposed interaction, so a custom
   // card cannot accidentally show a quiz or music belonging to the old proposal.
   if (stored.title === proposed.title)
