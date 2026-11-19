@@ -17,6 +17,7 @@ export const users = sqliteTable(
       .default("user"),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     createdAt: text("created_at").notNull(),
+    playlistUrl: text("playlist_url").notNull().default(""),
   },
   (t) => [uniqueIndex("idx_users_username").on(t.username)],
 );
@@ -60,3 +61,9 @@ export const doorOpenings = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );
+export const challengeProgress = sqliteTable("challenge_progress", {
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  day: integer("day").notNull(),
+  version: text("version").notNull(),
+  solvedAt: text("solved_at").notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day, t.version] })]);

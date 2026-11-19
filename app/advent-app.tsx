@@ -17,17 +17,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { NhoaSurprise } from "@/components/nhoa-surprises";
-import type { NhoaExperience } from "@/lib/nhoa-types";
-import "./nhoa-surprises.css";
+import { DailyChallenge } from "@/components/daily-challenge";
+import { profileFor } from "@/lib/calendar-content";
+import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
+import "./daily-challenge.css";
 type User = {
   id: number;
   username: string;
   displayName: string;
   role: "admin" | "user";
   active?: boolean;
+  playlistUrl?: string;
 };
-type Door = {
+export type Door = {
   day: number;
   title: string;
   message: string;
@@ -40,8 +42,10 @@ type Door = {
   openedAt?: string;
   lastOpenedAt?: string;
   openCount?: number;
-  category?: string;
-  experience?: NhoaExperience;
+  available?: boolean;
+  solvedAt?: string;
+  challenge?: ChallengeSpec;
+  playlistUrl?: string;
 };
 const json = async <T = Record<string, unknown>,>(
   url: string,
@@ -65,17 +69,14 @@ function embedUrl(type: Door["mediaType"], value?: string) {
   const u = safeUrl(value);
   if (!u) return null;
   if (type === "youtube") {
-    let id = u.hostname.includes("youtu.be")
-      ? u.pathname.slice(1)
-      : u.searchParams.get("v");
-    if (!id && u.pathname.includes("/embed/"))
-      id = u.pathname.split("/embed/")[1];
-    return id
-      ? `https://www.youtube-nocookie.com/embed/${id.split(/[?&/]/)[0]}`
-      : null;
+    if (!["youtu.be","www.youtube.com","youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(u.hostname)) return null;
+    const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v") ?? u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
   }
-  if (type === "spotify" && u.hostname.endsWith("spotify.com")) {
-    const path = u.pathname.replace(/^\/embed/, "");
+  if (type === "spotify") {
+    if(u.hostname!=="open.spotify.com")return null;
+    const path = u.pathname.replace(/^\/intl-[a-z]{2}/, "").replace(/^\/embed/, "");
+    if(!/^\/(?:track|album|playlist)\/[A-Za-z0-9]+\/?$/.test(path))return null;
     return `https://open.spotify.com/embed${path}`;
   }
   return u.href;
@@ -150,6 +151,7 @@ function MediaBlock({ door }: { door: Door }) {
     );
   if (door.mediaType === "youtube")
     return (
+      <>
       <div className="day-media ratio">
         <iframe
           src={url}
@@ -158,6 +160,8 @@ function MediaBlock({ door }: { door: Door }) {
           allowFullScreen
         />
       </div>
+      <a className="day-link" href={door.mediaUrl} target="_blank" rel="noreferrer">Ver en YouTube</a>
+      </>
     );
   if (door.mediaType === "spotify")
     return (
@@ -170,233 +174,16 @@ function MediaBlock({ door }: { door: Door }) {
     );
   return (
     <a className="day-link" href={url} target="_blank" rel="noreferrer">
-      Abrir enlace <span>↗</span>
+      Abrir enlace
     </a>
   );
 }
-function TypedChars({
-  text,
-  start,
-  visible,
-}: {
-  text: string;
-  start: number;
-  visible: number;
-}) {
-  return (
-    <>
-      {Array.from(text).map((char, i) => {
-        const index = start + i,
-          shown = index < visible;
-        return (
-          <span className={shown ? undefined : "typed-hidden"} key={i}>
-            {char}
-            {index === visible - 1 && <span className="typing-cursor" />}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-function TypedInlineText({
-  text,
-  start,
-  visible,
-}: {
-  text: string;
-  start: number;
-  visible: number;
-}) {
-  const parts = text.split(/(\*\*[^*]+\*\*|_[^_]+_)/g);
-  let offset = start;
-  return (
-    <>
-      {parts.map((part, i) => {
-        const bold = part.startsWith("**") && part.endsWith("**"),
-          italic = part.startsWith("_") && part.endsWith("_"),
-          content = bold
-            ? part.slice(2, -2)
-            : italic
-              ? part.slice(1, -1)
-              : part,
-          node = <TypedChars text={content} start={offset} visible={visible} />;
-        offset += content.length;
-        return bold ? (
-          <strong key={i}>{node}</strong>
-        ) : italic ? (
-          <em key={i}>{node}</em>
-        ) : (
-          <span key={i}>{node}</span>
-        );
-      })}
-    </>
-  );
-}
-function TypedFormattedText({
-  text,
-  visible,
-}: {
-  text: string;
-  visible: number;
-}) {
-  let offset = 0;
-  return (
-    <div className="formatted-text typed-formatted">
-      {text.split("\n").map((line, i) => {
-        const clean = line.replace(/\*\*/g, "").replace(/^_|_$/g, ""),
-          start = offset;
-        offset += clean.length + 1;
-        if (/^\d+\. /.test(clean)) {
-          const prefix = clean.match(/^\d+\. /)?.[0] ?? "",
-            body = line.replace(/^\d+\. /, "");
-          return (
-            <div className="numbered" key={i}>
-              <span>
-                <TypedChars
-                  text={prefix.trim()}
-                  start={start}
-                  visible={visible}
-                />
-              </span>
-              <p>
-                <TypedInlineText
-                  text={body}
-                  start={start + prefix.length}
-                  visible={visible}
-                />
-              </p>
-            </div>
-          );
-        }
-        return line ? (
-          <p key={i}>
-            <TypedInlineText text={line} start={start} visible={visible} />
-          </p>
-        ) : (
-          <br key={i} />
-        );
-      })}
-    </div>
-  );
-}
-function TypewriterText({
-  text,
-  allowSkip = false,
-}: {
-  text: string;
-  allowSkip?: boolean;
-}) {
-  const clean = text.replace(/\*\*/g, "").replace(/(^|\s)_([^_]+)_/g, "$1$2"),
-    [visible, setVisible] = useState(0),
-    done = visible >= clean.length;
-  useEffect(() => {
-    setVisible(0);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(clean.length);
-      return;
-    }
-    const timer = setInterval(
-      () => setVisible((v) => Math.min(v + 1, clean.length)),
-      11,
-    );
-    return () => clearInterval(timer);
-  }, [clean]);
-  return (
-    <div className="typewriter-text">
-      <span className="sr-only">{clean}</span>
-      <div aria-hidden="true">
-        <TypedFormattedText text={text} visible={visible} />
-      </div>
-      {allowSkip && !done && (
-        <button
-          type="button"
-          className="finish-typing"
-          onClick={() => setVisible(clean.length)}
-        >
-          Mostrar todo
-        </button>
-      )}
-    </div>
-  );
-}
-function GiftDoor({ door, text }: { door: Door; text: string }) {
-  const [opened, setOpened] = useState(false),
-    url = embedUrl(door.mediaType, door.mediaUrl);
-  return (
-    <section className={`gift-reveal ${opened ? "is-open" : ""}`}>
-      <button
-        type="button"
-        className="gift-door"
-        onClick={() => setOpened(true)}
-        aria-expanded={opened}
-      >
-        <span className="door-frame">
-          <span className="door-panel">
-            <span className="door-number">01</span>
-            <Gift />
-            <small>{opened ? "Regalo abierto" : "Abrir primer regalo"}</small>
-          </span>
-        </span>
-      </button>
-      {opened && (
-        <div className="revealed-gift">
-          {url && door.mediaType === "youtube" && (
-            <div className="gift-video">
-              <iframe
-                src={url}
-                title="TRACK 01 · Zerbait asmatuko dugu"
-                allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          )}
-          <FormattedText text={text} />
-        </div>
-      )}
-    </section>
-  );
-}
-function ContentCard({
-  door,
-  typewriter = false,
-  allowSkip = false,
-}: {
-  door: Door;
-  typewriter?: boolean;
-  allowSkip?: boolean;
-}) {
-  const typed =
-      typewriter || (door.day === 1 && door.title === "Instrucciones de uso"),
-    [intro, giftText = ""] = door.message.split("\n---gift---\n");
-  return (
-    <div
-      className={`content-card ${typed ? "typewriter-card" : ""} ${door.experience ? "nhoa-experience" : ""}`}
-    >
-      {!typed && <MediaBlock door={door} />}{" "}
-      {typed ? (
-        <>
-          <TypewriterText
-            text={intro}
-            allowSkip={allowSkip || !!door.openedAt}
-          />
-          {giftText && <GiftDoor door={door} text={giftText} />}
-        </>
-      ) : (
-        <FormattedText text={door.message} />
-      )}{" "}
-      {door.experience && <NhoaSurprise experience={door.experience} />}
-      {door.linkUrl && safeUrl(door.linkUrl) && (
-        <a
-          className="day-link secondary-link"
-          href={door.linkUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Ver contenido relacionado <span>↗</span>
-        </a>
-      )}
-    </div>
-  );
+function ContentCard({ door }: { door: Door }) {
+  return <div className="content-card">
+    <MediaBlock door={door} />
+    <FormattedText text={door.message} />
+    {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}
+  </div>;
 }
 export default function AdventApp() {
   const [user, setUser] = useState<User | null>(null),
@@ -421,6 +208,26 @@ export default function AdventApp() {
     load();
   }, []);
   useEffect(() => {
+    if (user?.role !== "user") return;
+    let cancelled=false;
+    let midnight: ReturnType<typeof setTimeout> | undefined;
+    const refresh=async()=>{
+      try {
+        const result=await json<{doors:Door[];user:User;serverTime:string;nextUnlockAt:string|null}>("/api/calendar");
+        if(cancelled)return;
+        if(result.user.id!==user.id)setOpen(null);
+        setDoors(result.doors);
+        setUser(result.user);
+        if(midnight)clearTimeout(midnight);
+        if(result.nextUnlockAt)midnight=setTimeout(refresh,Math.min(2147483647,Math.max(1000,new Date(result.nextUnlockAt).getTime()-new Date(result.serverTime).getTime()+500)));
+      }catch{/* Keep the current calendar; retry on the next tick/focus. */}
+    };
+    const interval=setInterval(refresh,30000);
+    window.addEventListener("focus",refresh);
+    refresh();
+    return ()=>{cancelled=true;clearInterval(interval);if(midnight)clearTimeout(midnight);window.removeEventListener("focus",refresh);};
+  },[user?.id,user?.role]);
+  useEffect(() => {
     const c = (document as any).modelContext;
     if (!c?.registerTool) return;
     const x = new AbortController();
@@ -438,7 +245,7 @@ export default function AdventApp() {
         annotations: { readOnlyHint: true, untrustedContentHint: false },
         execute: ({ day }: { day: number }) => {
           const d = doors.find((v) => v.day === day);
-          if (!d) throw Error("Día no disponible");
+          if (!d || !d.available) throw Error("Día no disponible");
           setOpen(d);
           return { day, title: d.title };
         },
@@ -461,6 +268,7 @@ export default function AdventApp() {
         }),
       });
       setUser(d.user);
+      setOpen(null);
       if (d.user.role === "user")
         setDoors((await json<{ doors: Door[] }>("/api/calendar")).doors);
     } catch (e) {
@@ -471,6 +279,7 @@ export default function AdventApp() {
     await fetch("/api/auth", { method: "DELETE" });
     setUser(null);
     setDoors([]);
+    setOpen(null);
   };
   if (!ready)
     return (
@@ -536,9 +345,7 @@ function Login({
             />
           </label>
           {error && <p className="form-error">{error}</p>}
-          <button className="primary">
-            Entrar al calendario <span>→</span>
-          </button>
+          <button className="primary">Entrar al calendario</button>
         </form>
         <p className="tiny">Las puertas se abren día a día, como debe ser.</p>
       </section>
@@ -564,17 +371,21 @@ export function Calendar({
 }) {
   const isNhoa = user.username.toLowerCase() === "nhoa",
     [nhoaMode, setNhoaMode] = useState(false),
-    today = new Date(),
-    available =
-      adminView || isNhoa
-        ? today.getMonth() === 11
-          ? Math.min(today.getDate(), 24)
-          : 1
-        : today.getMonth() === 11
-          ? today.getDate()
-          : 24;
+    [adminReveal, setAdminReveal] = useState(false),
+    [won, setWon] = useState<Record<number, Door>>({});
+  const active = open ? won[open.day] ?? open : null;
+  const showGift = !!active && (adminView ? adminReveal : !!active.solvedAt);
+  const solve = async (proof: ChallengeProof) => {
+    if (!active) return;
+    if (adminView) { setAdminReveal(true); return; }
+    const result = await json<{door: Door}>("/api/challenge", { method: "POST", headers: {"content-type":"application/json"}, body: JSON.stringify({day:active.day,proof}) });
+    setWon(w=>({...w,[active.day]:result.door}));
+    setOpen(result.door);
+  };
   const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(()=>{setWon({});setAdminReveal(false);},[user.id]);
   useEffect(() => {
+    setAdminReveal(false);
     if (dialogRef.current) dialogRef.current.scrollTop = 0;
   }, [open?.day]);
   useEffect(() => {
@@ -588,7 +399,7 @@ export function Calendar({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ day: open.day }),
     }).catch(() => {});
-  }, [open, adminView]);
+  }, [open?.day, adminView]);
   const changeNhoaMode = (checked: boolean) => {
       setNhoaMode(checked);
       localStorage.setItem(
@@ -604,7 +415,7 @@ export function Calendar({
         ? "mery-theme"
         : user.username === "manu"
           ? "manu-theme"
-          : "",
+          : user.username === "dawid" ? "dawid-theme" : "",
     surpriseTheme = isNhoa
       ? nhoaMode
         ? "nhoa-surprise"
@@ -613,7 +424,7 @@ export function Calendar({
         ? "mery-surprise"
         : user.username === "manu"
           ? "manu-surprise"
-          : "";
+          : user.username === "dawid" ? "dawid-surprise" : "";
   return (
     <main
       className={`calendar-page ${theme} ${adminView ? "admin-preview" : ""}`}
@@ -672,40 +483,9 @@ export function Calendar({
                   ? "Un diciembre azul · 2026"
                   : "Diciembre · 2026"}
           </p>
-          <h1 className={isNhoa ? "nhoa-title" : undefined}>
-            {isNhoa ? (
-              nhoaMode ? (
-                <em>24 excusas para molestarte un poco más de lo normal.</em>
-              ) : (
-                <em>24 pequeñas cosas antes de que llegue Navidad.</em>
-              )
-            ) : user.username === "mery" ? (
-              <>
-                24 directos.
-                <br />
-                <em>Una sorpresa diaria.</em>
-              </>
-            ) : user.username === "manu" ? (
-              <>
-                24 días.
-                <br />
-                <em>En azul.</em>
-              </>
-            ) : (
-              <>
-                24 días.
-                <br />
-                <em>24 detalles.</em>
-              </>
-            )}
-          </h1>
-          <p>
-            {isNhoa
-              ? nhoaMode
-                ? "Esto parecía una idea sencilla cuando la tuve. Evidentemente, no lo era."
-                : "Hay cosas que merecen ser esperadas. Abre una puerta cada día y descubre lo que he recopilado para ti."
-              : "Hay cosas que merecen ser esperadas. Abre una puerta cada día y descubre lo que hemos guardado para ti."}
-          </p>
+          <h1 className={isNhoa ? "nhoa-title" : undefined}><em>{profileFor(user.username).heading}</em></h1>
+          <p>{profileFor(user.username).description}</p>
+          <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · Una puerta al día · Hora de Madrid</p>
           <div className="legend">
             <Gift className="legend-gift" /> disponible{" "}
             <Gift className="legend-gift locked" /> aún no
@@ -713,13 +493,14 @@ export function Calendar({
         </div>
         <div className="door-grid">
           {doors.map((d, i) => {
-            const locked = d.day > available,
+            const locked = !d.available,
               canOpen = adminView || !locked;
             return (
               <button
                 key={d.day}
                 className={`door ${d.accent} ${locked && isNhoa ? "gift-locked" : locked ? "is-locked" : ""} ${[0, 5, 11, 17].includes(i) ? "tall" : ""}`}
-                onClick={() => canOpen && setOpen(d)}
+                disabled={!canOpen}
+                onClick={() => canOpen && setOpen(won[d.day] ?? d)}
                 aria-label={
                   locked && !adminView
                     ? "Día " + d.day + ", bloqueado"
@@ -728,7 +509,7 @@ export function Calendar({
               >
                 <span>{d.day}</span>
                 <Gift />
-                <small>{locked ? "Muy pronto" : "Abrir"}</small>
+                <small>{locked ? `${d.day} diciembre` : won[d.day]?.solvedAt || d.solvedAt ? "Escuchar de nuevo" : "Jugar y abrir"}</small>
               </button>
             );
           })}
@@ -737,33 +518,30 @@ export function Calendar({
       <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
         <DialogContent
           ref={dialogRef}
-          className={`surprise ${surpriseTheme} ${isNhoa && open?.experience ? "nhoa-day-dialog" : ""}`}
+          className={`surprise ${surpriseTheme} daily-dialog`}
         >
           <DialogHeader>
             <div className="gift-mark">
               <Gift />
             </div>
             <p className="eyebrow">Día {open?.day}</p>
-            <DialogTitle>{open?.title}</DialogTitle>
-            {open?.category && <p className="nhoa-category">{open.category}</p>}
-            {open && (
-              <ContentCard
-                key={`${user.id}-${open.day}`}
-                door={open}
-                allowSkip={adminView}
-              />
-            )}
+            <DialogTitle>{showGift ? active?.title : "Antes de darle al play"}</DialogTitle>
+            {active && (showGift ? <>
+              <p className="gift-unlocked" role="status">{adminView ? "Vista previa del regalo" : "Reto superado. Este regalo ya es tuyo."}</p>
+              <ContentCard key={active.day} door={active} />
+              {active.day === 24 && <section className="playlist-finale"><h3>Tu banda sonora completa</h3>{(active.playlistUrl || user.playlistUrl) && safeUrl(active.playlistUrl || user.playlistUrl) ? <a className="day-link" href={active.playlistUrl || user.playlistUrl} target="_blank" rel="noreferrer">Abrir tu lista de {profileFor(user.username).playlist}</a> : <p>La lista está en preparación. Aquí aparecerá su enlace cuando esté lista.</p>}</section>}
+            </> : active.challenge ? <DailyChallenge key={active.day} spec={active.challenge} onSolve={solve} admin={adminView} onBypass={()=>setAdminReveal(true)} /> : <p>Esta puerta todavía no está disponible.</p>)}
             <DialogDescription className="sr-only">
               Contenido especial del día {open?.day}
             </DialogDescription>
           </DialogHeader>
           <button className="primary" onClick={() => setOpen(null)}>
-            Guardar este momento
+            Volver al calendario
           </button>
-          {isNhoa && adminView && open && (
+          {adminView && open && (
             <nav
               className="nhoa-admin-review"
-              aria-label="Revisar días de Nhoa"
+              aria-label="Revisar días del calendario"
             >
               <button
                 type="button"
@@ -772,7 +550,7 @@ export function Calendar({
                   setOpen(doors.find((d) => d.day === open.day - 1) ?? null)
                 }
               >
-                ← Anterior
+                Anterior
               </button>
               <span>{open.day} / 24 · Vista de administrador</span>
               <button
@@ -782,7 +560,7 @@ export function Calendar({
                   setOpen(doors.find((d) => d.day === open.day + 1) ?? null)
                 }
               >
-                Siguiente →
+                Siguiente
               </button>
             </nav>
           )}
@@ -824,8 +602,10 @@ function DayEditor({
   door,
   day,
   onSubmit,
+  username,
 }: {
   door?: Door;
+  username?: string;
   day: number;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }) {
@@ -887,9 +667,7 @@ function DayEditor({
     mediaType,
     mediaUrl,
     linkUrl,
-    // Changing a title makes the card an entirely custom proposal.
-    experience: title === door?.title ? door?.experience : undefined,
-    category: title === door?.title ? door?.category : undefined,
+
   };
   return (
     <div className="editor-workspace">
@@ -903,12 +681,8 @@ function DayEditor({
           />
         </label>
         <label>Mensaje</label>
-        {door?.experience && (
-          <p className="experience-editor-note">
-            {door.category} · Incluye una sorpresa interactiva. Puedes editar el
-            mensaje; cambiar el título convierte la tarjeta en contenido libre.
-          </p>
-        )}
+        <p className="editor-guidance">{profileFor(username ?? "").editorial}</p>
+        {door?.challenge && <p className="editor-challenge-note">Reto del día: {door.challenge.title}. Se muestra antes del regalo y no se cambia al editar el título.</p>}
         <div className="format-toolbar" aria-label="Formato del mensaje">
           <button type="button" onClick={() => format("**")}>
             B
@@ -949,7 +723,7 @@ function DayEditor({
               <option value="none">Solo texto</option>
               <option value="image">Imagen</option>
               <option value="youtube">Vídeo de YouTube</option>
-              <option value="spotify">Reproductor de Spotify</option>
+              {username !== "mery" && <option value="spotify">Reproductor de Spotify</option>}
               <option value="link">Enlace destacado</option>
             </select>
           </label>
@@ -1013,9 +787,9 @@ function DayEditor({
         </button>
       </form>
       <aside className="card-preview">
-        <span>Vista previa</span>
+        <span>Vista previa del regalo</span>
         <div
-          className={`preview-card ${preview.experience ? "nhoa-design-preview" : ""}`}
+          className="preview-card"
         >
           <p className="eyebrow">Día {day}</p>
           <h3>{title}</h3>
@@ -1051,7 +825,7 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
   const saveDoor = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    await json("/api/calendar", {
+    try { await json("/api/calendar", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -1066,7 +840,7 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
       }),
     });
     setStatus("Contenido guardado");
-    await load();
+    await load(); } catch(e) { setStatus((e as Error).message); }
   };
   const add = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1194,10 +968,12 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
                 </button>
               ))}
             </div>
+            {people.find(p=>p.id===selected) && <PlaylistEditor key={`${selected}-${people.find(p=>p.id===selected)?.playlistUrl}`} user={people.find(p=>p.id===selected)!} onSaved={async()=>{await load();setStatus("Lista guardada");}} />}
             <OpeningInfo door={door} />
             <DayEditor
               key={`${selected}-${day}-${door?.updatedAt ?? door?.title}`}
               door={door}
+              username={people.find(p=>p.id===selected)?.username}
               day={day}
               onSubmit={saveDoor}
             />
@@ -1247,4 +1023,13 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
       </section>
     </main>
   );
+}
+function PlaylistEditor({user,onSaved}:{user:User;onSaved:()=>Promise<void>}) {
+  const [value,setValue]=useState(user.playlistUrl??""),[status,setStatus]=useState(""),[saving,setSaving]=useState(false);
+  return <form className="playlist-editor" onSubmit={async e=>{e.preventDefault();setSaving(true);setStatus("");try {await json("/api/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"playlist",id:user.id,url:value})});setStatus("Lista guardada");await onSaved();}catch(error){setStatus((error as Error).message);}finally{setSaving(false);}}}>
+    <label>Lista personal de {user.displayName} · {profileFor(user.username).playlist}<input type="url" value={value} onChange={e=>setValue(e.target.value)} placeholder={user.username==="mery"?"https://www.youtube.com/playlist?list=…":"https://open.spotify.com/playlist/…"} /></label>
+    <p>Su enlace aparecerá en el regalo del día 24. Puedes dejarlo pendiente.</p>
+    <button type="submit" disabled={saving}>{saving?"Guardando…":"Guardar lista"}</button>
+    {status&&<p role="status">{status}</p>}
+  </form>;
 }

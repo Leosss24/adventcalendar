@@ -1,0 +1,54 @@
+# Calendarios musicales · Diciembre de 2026
+
+## Línea editorial
+
+- Nhoa: canciones que cuentan quién es Leo y por qué le marcaron. No se inventan recuerdos, motivos ni elecciones. Se retiran las propuestas anteriores.
+- Mery: momentos juntos; canciones y lista en YouTube, no Spotify.
+- Manu: momentos juntos y lista propia en Spotify.
+- Dawid: descubrimientos de metal, metalcore y hardcore; lista propia en Spotify.
+
+Los regalos y enlaces se completan desde el panel de administrador. Se admiten texto enriquecido, vídeos de YouTube, Spotify (salvo Mery), imágenes subidas al sitio y enlaces adicionales. La lista personal se configura para cada receptor y aparece en la última puerta. Los títulos y textos son libres: no modifican los retos.
+
+## Calendario de retos
+
+Las cuatro personas tienen esta estructura, con variantes deterministas cuando encajan. No hace falta acertar canciones ni tener conocimientos musicales. Sin cronómetro, vidas, intentos limitados ni recursos externos.
+
+| Día | Reto | Tipo |
+| --- | --- | --- |
+| 1 | Encontrar cuatro parejas | Juego |
+| 2 | Ordenar la cola del concierto | Juego |
+| 3 | Apagar las luces del escenario | Juego |
+| 4 | Ordenar una portada de ocho piezas | Juego |
+| 5 | Repetir una melodía de colores | Juego |
+| 6 | Teclas que no abren puertas | Acertijo: palabra |
+| 7 | Repetir un patrón de batería | Juego |
+| 8 | Equilibrar el peso del vinilo | Juego |
+| 9 | Recorrer el laberinto hasta el escenario | Juego |
+| 10 | Encontrar NOTA en una sopa de letras | Juego |
+| 11 | Encontrar el símbolo diferente | Juego |
+| 12 | Contar baquetas | Acertijo: número |
+| 13 | Completar un sudoku 4 × 4 | Juego |
+| 14 | Abrir la caja de tres dígitos | Juego |
+| 15 | Unir seis puntos | Juego |
+| 16 | Clasificar instrumentos | Juego |
+| 17 | Combinar interruptores con valores binarios | Juego |
+| 18 | La pausa entre dos sonidos | Acertijo: palabra |
+| 19 | Montar una cadena de dominó | Juego |
+| 20 | Orientar cuatro flechas | Juego |
+| 21 | Conectar dos codos de un cable | Juego |
+| 22 | Encender las seis estrellas de la sala | Juego |
+| 23 | Ajustar una mesa de mezclas | Juego |
+| 24 | El número de puertas | Acertijo: número |
+
+## Disponibilidad y privacidad
+
+- Del 1 al 24 de diciembre de 2026. Desbloqueo a las 00:00, zona Europe/Madrid. Los días anteriores siguen disponibles y el calendario se conserva tras Navidad.
+- Antes del 1 de diciembre no hay excepciones para el día 1 del receptor.
+- El servidor no entrega títulos, mensajes, medios ni enlaces de regalos futuros o cuyo reto no esté resuelto. También verifica la fecha al registrar aperturas y validar soluciones.
+- El progreso queda guardado en D1 por usuario, día y versión. El servidor valida una prueba del juego o la respuesta, no acepta un simple indicador «ganado».
+- El administrador puede revisar todos los retos y saltar al regalo. Sus pruebas no se registran como aperturas o partidas del receptor.
+- La ruta `/nhoa-preview` es solo de desarrollo, para los cuatro diseños; en producción devuelve 404 y no modifica cuentas ni datos.
+
+## Verificación
+
+`node scripts/check-calendar.mjs`, `npx tsc --noEmit` y `npm run build`. Las migraciones anteriores son inmutables. La limpieza de Nhoa se realiza fuera de migraciones, con copia de sus datos existentes y sin tocar las cuentas ni los calendarios de otras personas.
