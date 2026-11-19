@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { DailyChallenge } from "@/components/daily-challenge";
+import { SpotifyPlayer } from "@/components/spotify-player";
 import { profileFor } from "@/lib/calendar-content";
 import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
 import "./daily-challenge.css";
@@ -72,12 +73,6 @@ function embedUrl(type: Door["mediaType"], value?: string) {
     if (!["youtu.be","www.youtube.com","youtube.com","m.youtube.com","www.youtube-nocookie.com"].includes(u.hostname)) return null;
     const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v") ?? u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
     return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-  }
-  if (type === "spotify") {
-    if(u.hostname!=="open.spotify.com")return null;
-    const path = u.pathname.replace(/^\/intl-[a-z]{2}/, "").replace(/^\/embed/, "");
-    if(!/^\/(?:track|album|playlist)\/[A-Za-z0-9]+\/?$/.test(path))return null;
-    return `https://open.spotify.com/embed${path}`;
   }
   return u.href;
 }
@@ -139,6 +134,7 @@ function FormattedText({ text }: { text: string }) {
   );
 }
 function MediaBlock({ door }: { door: Door }) {
+  if (door.mediaType === "spotify") return <SpotifyPlayer value={door.mediaUrl} title={door.title} />;
   const url = embedUrl(door.mediaType, door.mediaUrl);
   if (!url || door.mediaType === "none") return null;
   if (door.mediaType === "image")
@@ -163,15 +159,6 @@ function MediaBlock({ door }: { door: Door }) {
       <a className="day-link" href={door.mediaUrl} target="_blank" rel="noreferrer">Ver en YouTube</a>
       </>
     );
-  if (door.mediaType === "spotify")
-    return (
-      <iframe
-        className="day-media spotify"
-        src={url}
-        title="Reproductor de Spotify"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      />
-    );
   return (
     <a className="day-link" href={url} target="_blank" rel="noreferrer">
       Abrir enlace
@@ -179,7 +166,7 @@ function MediaBlock({ door }: { door: Door }) {
   );
 }
 function ContentCard({ door }: { door: Door }) {
-  return <div className="content-card">
+  return <div className={`content-card ${door.mediaType === "spotify" ? "has-spotify" : ""}`}>
     <MediaBlock door={door} />
     <FormattedText text={door.message} />
     {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}

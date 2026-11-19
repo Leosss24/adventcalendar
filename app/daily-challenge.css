@@ -26,6 +26,37 @@
 .daily-dialog .formatted-text { font:1rem/1.8 Georgia,serif; color:var(--game-ink); overflow-wrap:anywhere; }
 .daily-dialog .content-card { border-top:1px solid var(--game-line); padding-top:20px; margin-top:4px; }
 .daily-dialog .content-card p { margin:0 0 14px; }
+.spotify-card {
+  --spotify-ink:#edf2ee;
+  margin:0; padding:16px; min-width:0;
+  border:1px solid var(--game-line,#aaa6f559); border-radius:18px;
+  background:linear-gradient(145deg,#181c22,#0d0f13);
+  color:var(--spotify-ink); box-shadow:0 12px 32px #0003;
+}
+.spotify-card-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; font:.875rem/1.4 Arial,sans-serif; }
+.spotify-card-heading > span:first-child { color:var(--game-light,#aef2e2); letter-spacing:.08em; text-transform:uppercase; }
+.spotify-brand { color:#edf2ee; font-weight:700; }
+.spotify-player-frame { min-width:0; overflow:hidden; border-radius:12px; background:#1f1f1f; }
+.spotify-player-frame iframe { display:block; width:100%; max-width:100%; border:0; border-radius:12px; }
+.spotify-card-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:14px; font:.875rem/1.5 Arial,sans-serif; }
+.spotify-card-footer > span { color:#b8c1bd; }
+.spotify-card-footer > a { display:inline-flex; align-items:center; min-height:44px; padding:9px 14px; border:1px solid #dce7e05c; border-radius:999px; color:#edf2ee; text-decoration:none; font-weight:700; }
+.spotify-card-footer > a:hover { border-color:var(--game-accent,#aaa6f5); background:#ffffff0b; }
+.spotify-card-footer > a:focus-visible { outline:3px solid var(--game-accent,#aaa6f5); outline-offset:3px; }
+.has-spotify .formatted-text { margin:28px auto 0; max-width:62ch; font-size:1.0625rem; line-height:1.85; text-align:left; }
+.has-spotify .formatted-text > br { display:none; }
+.has-spotify .formatted-text > p { margin:0 0 1.35em; }
+.has-spotify .formatted-text > p:last-child { margin-bottom:0; }
+.preview-card .has-spotify .formatted-text { font-size:1rem; line-height:1.8; }
+.spotify-unavailable { padding:16px; border:1px solid currentColor; border-radius:10px; }
+@media(max-width:420px) {
+  .spotify-card { padding:12px 0 10px; border-radius:14px; }
+  .spotify-card-heading, .spotify-card-footer { margin-left:12px; margin-right:12px; }
+  .spotify-player-frame { border-radius:0; }
+  .spotify-player-frame iframe { border-radius:0; }
+  .spotify-card-footer { align-items:flex-start; flex-direction:column; gap:6px; }
+  .has-spotify .formatted-text { font-size:1rem; line-height:1.85; }
+}
 .formatted-text .numbered { display:grid; grid-template-columns:24px minmax(0,1fr); gap:8px; margin:12px 0; }
 .formatted-text .numbered > span { font-weight:700; }
 .formatted-text .numbered p { margin:0; }
