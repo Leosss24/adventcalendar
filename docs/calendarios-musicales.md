@@ -17,7 +17,7 @@ La ventana de reto/regalo se centra con un contenedor fijo al viewport, sin comb
 
 ## Ambiente de Nhoa
 
-Solo el modo Nhoa monta el disco de neón y su motor de dibujo. En ordenador aparece a la izquierda del calendario existente; en móvil pasa encima de las tarjetas. El modo Navidad y los otros receptores conservan sus diseños.
+Solo el modo Nhoa monta el disco de neón y su motor de dibujo. La escena se dibuja en espejo, con el disco a la izquierda, como fondo de todo el ancho y alto de la página. Se funde gradualmente con el negro hacia abajo; las tarjetas permanecen por delante a la derecha. En móvil el disco ocupa la zona superior. El modo Navidad y los otros receptores conservan sus diseños.
 
 Los tubos lila y menta tienen núcleos claros, halos y reflejos especulares. El fallo eléctrico ocurre aleatoriamente cada 30–45 segundos de actividad visible. El sonido es opcional, empieza apagado y sincroniza el zumbido y el crujido eléctrico con la misma curva que la luz. Se pausa al abrir cualquier tarjeta, al ocultar la página o al salir de pantalla. Cambiar de tema, usuario o salir desmonta el motor y cierra el audio. Se respetan las preferencias de movimiento reducido.
 

@@ -378,6 +378,7 @@ export function Calendar({
     setOpen(result.door);
   };
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [neonHost, setNeonHost] = useState<HTMLElement | null>(null);
   useEffect(()=>{setWon({});setAdminReveal(false);},[user.id]);
   useEffect(() => {
     setAdminReveal(false);
@@ -422,6 +423,7 @@ export function Calendar({
           : user.username === "dawid" ? "dawid-surprise" : "";
   return (
     <main
+      ref={setNeonHost}
       className={`calendar-page ${theme} ${adminView ? "admin-preview" : ""}`}
     >
       <header>
@@ -478,7 +480,7 @@ export function Calendar({
                   ? "Un diciembre azul · 2026"
                   : "Diciembre · 2026"}
           </p>
-          {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} />}
+          {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} host={neonHost} />}
           <h1 className={isNhoa ? "nhoa-title" : undefined}><em>{profileFor(user.username).heading}</em></h1>
           <p>{profileFor(user.username).description}</p>
           <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · Una puerta al día · Hora de Madrid</p>
