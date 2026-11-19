@@ -21,6 +21,8 @@ Solo el modo Nhoa monta el disco de neón y su motor de dibujo. La escena se dib
 
 Los tubos lila y menta tienen núcleos claros, halos y reflejos especulares. El fallo eléctrico ocurre aleatoriamente cada 30–45 segundos de actividad visible. El sonido es opcional, empieza apagado y sincroniza el zumbido y el crujido eléctrico con la misma curva que la luz. Se pausa al abrir cualquier tarjeta, al ocultar la página o al salir de pantalla. Cambiar de tema, usuario o salir desmonta el motor y cierra el audio. Se respetan las preferencias de movimiento reducido.
 
+Los halos, la pared y los reflejos se calculan una sola vez por tamaño y se reutilizan durante la animación. El lienzo ocupa únicamente la habitación visible (680–900 px de alto); el negro del fondo continúa por toda la página sin repintar el calendario completo. La resolución se limita a 2,4 millones de píxeles. El bucle se cancela al abrir una tarjeta, al pausar los efectos, al ocultar la pestaña o al salir el neón de pantalla, y se reanuda sin duplicarse. `node scripts/check-neon.mjs` comprueba caché, pausas, fallos aleatorios, cambios de tamaño y limpieza.
+
 Las tarjetas de Nhoa añaden bordes luminosos, reflejo y brillo del número al pasar el puntero o recibir foco de teclado. Estos efectos son visuales: no modifican los retos, las fechas, el contenido ni la opacidad de los regalos bloqueados. Las fechas se abrevian como «2 dic.» en este modo para dejar espacio al icono en móvil.
 
 ## Calendario de retos
