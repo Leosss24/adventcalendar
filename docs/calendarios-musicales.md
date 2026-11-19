@@ -15,6 +15,14 @@ Por ahora se muestra la pregunta, sin formulario de respuestas. Las condiciones 
 
 La ventana de reto/regalo se centra con un contenedor fijo al viewport, sin combinar traslaciones de Tailwind y del tema. El contenido largo tiene desplazamiento interno y conserva márgenes de seguridad.
 
+## Ambiente de Nhoa
+
+Solo el modo Nhoa monta el disco de neón y su motor de dibujo. En ordenador aparece a la izquierda del calendario existente; en móvil pasa encima de las tarjetas. El modo Navidad y los otros receptores conservan sus diseños.
+
+Los tubos lila y menta tienen núcleos claros, halos y reflejos especulares. El fallo eléctrico ocurre aleatoriamente cada 30–45 segundos de actividad visible. El sonido es opcional, empieza apagado y sincroniza el zumbido y el crujido eléctrico con la misma curva que la luz. Se pausa al abrir cualquier tarjeta, al ocultar la página o al salir de pantalla. Cambiar de tema, usuario o salir desmonta el motor y cierra el audio. Se respetan las preferencias de movimiento reducido.
+
+Las tarjetas de Nhoa añaden bordes luminosos, reflejo y brillo del número al pasar el puntero o recibir foco de teclado. Estos efectos son visuales: no modifican los retos, las fechas, el contenido ni la opacidad de los regalos bloqueados. Las fechas se abrevian como «2 dic.» en este modo para dejar espacio al icono en móvil.
+
 ## Calendario de retos
 
 Las cuatro personas tienen esta estructura, con variantes deterministas cuando encajan. No hace falta acertar canciones ni tener conocimientos musicales. Sin cronómetro, vidas, intentos limitados ni recursos externos.

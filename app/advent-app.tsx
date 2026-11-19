@@ -19,9 +19,11 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { DailyChallenge } from "@/components/daily-challenge";
 import { SpotifyPlayer } from "@/components/spotify-player";
+import { NhoaNeon } from "@/components/nhoa-neon";
 import { profileFor } from "@/lib/calendar-content";
 import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
 import "./daily-challenge.css";
+import "./nhoa-neon.css";
 type User = {
   id: number;
   username: string;
@@ -476,6 +478,7 @@ export function Calendar({
                   ? "Un diciembre azul · 2026"
                   : "Diciembre · 2026"}
           </p>
+          {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} />}
           <h1 className={isNhoa ? "nhoa-title" : undefined}><em>{profileFor(user.username).heading}</em></h1>
           <p>{profileFor(user.username).description}</p>
           <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · Una puerta al día · Hora de Madrid</p>
@@ -502,7 +505,7 @@ export function Calendar({
               >
                 <span>{d.day}</span>
                 <Gift />
-                <small>{locked ? `${d.day} diciembre` : won[d.day]?.solvedAt || d.solvedAt ? "Escuchar de nuevo" : "Jugar y abrir"}</small>
+                <small>{locked ? `${d.day} ${isNhoa && nhoaMode ? "dic." : "diciembre"}` : won[d.day]?.solvedAt || d.solvedAt ? "Escuchar de nuevo" : "Jugar y abrir"}</small>
               </button>
             );
           })}
