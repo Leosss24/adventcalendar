@@ -483,7 +483,7 @@ export function Calendar({
           {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} host={neonHost} />}
           <h1 className={isNhoa ? "nhoa-title" : undefined}><em>{profileFor(user.username).heading}</em></h1>
           <p>{profileFor(user.username).description}</p>
-          <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · Una puerta al día · Hora de Madrid</p>
+          <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · {isNhoa ? "Una tarjeta al día y Hora de Vitoria/Gazteiz" : "Una puerta al día · Hora de Madrid"}</p>
           <div className="legend">
             <Gift className="legend-gift" /> disponible{" "}
             <Gift className="legend-gift locked" /> aún no
