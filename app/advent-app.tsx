@@ -709,9 +709,9 @@ function DayEditor({
         />
         <label>
           Pregunta para esta persona
-          <textarea name="question" rows={4} value={question} maxLength={2000} required={mediaType === "spotify" || mediaType === "youtube"} onChange={e=>setQuestion(e.target.value)} placeholder="Una pregunta relacionada con esta canción y su historia" />
+          <textarea name="question" rows={4} value={question} maxLength={2000} onChange={e=>setQuestion(e.target.value)} placeholder="Una pregunta relacionada con esta canción y su historia" />
         </label>
-        <p className="question-editor-note">Aparece al final del regalo. Las canciones deben llevar una pregunta. Las reglas de la experiencia se prepararán aparte, en el día 1.</p>
+        <p className="question-editor-note">Aparece al final del regalo. Puedes guardar la canción y completar el texto y la pregunta después. Cada canción terminada llevará su pregunta.</p>
         <div className="media-fields">
           <label>
             Contenido
