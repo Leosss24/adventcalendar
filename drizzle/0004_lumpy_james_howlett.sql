@@ -1,0 +1,1 @@
+ALTER TABLE `doors` ADD `question` text DEFAULT '' NOT NULL;

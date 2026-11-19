@@ -13,7 +13,7 @@ export async function POST(request:NextRequest) {
     const now=new Date();
     await env.DB.prepare("INSERT INTO challenge_progress (user_id,day,version,solved_at) VALUES (?,?,?,?) ON CONFLICT(user_id,day,version) DO NOTHING").bind(user.id,b.day,CHALLENGE_VERSION,now.toISOString()).run();
     const [stored,progress,settings]=await Promise.all([
-      env.DB.prepare("SELECT day,title,message,accent,media_type mediaType,media_url mediaUrl,link_url linkUrl FROM doors WHERE user_id=? AND day=?").bind(user.id,b.day).first(),
+      env.DB.prepare("SELECT day,title,message,question,accent,media_type mediaType,media_url mediaUrl,link_url linkUrl FROM doors WHERE user_id=? AND day=?").bind(user.id,b.day).first(),
       env.DB.prepare("SELECT solved_at solvedAt FROM challenge_progress WHERE user_id=? AND day=? AND version=?").bind(user.id,b.day,CHALLENGE_VERSION).first<{solvedAt:string}>(),
       b.day===24?env.DB.prepare("SELECT playlist_url playlistUrl FROM users WHERE id=?").bind(user.id).first<{playlistUrl:string}>():Promise.resolve(null),
     ]);

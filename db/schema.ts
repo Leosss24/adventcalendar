@@ -33,6 +33,7 @@ export const doors = sqliteTable(
     message: text("message")
       .notNull()
       .default("Este rincón está esperando su historia."),
+    question: text("question").notNull().default(""),
     accent: text("accent").notNull().default("ruby"),
     mediaType: text("media_type").notNull().default("none"),
     mediaUrl: text("media_url").notNull().default(""),

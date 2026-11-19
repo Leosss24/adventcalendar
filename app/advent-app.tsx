@@ -34,6 +34,7 @@ export type Door = {
   day: number;
   title: string;
   message: string;
+  question?: string;
   accent: string;
   userId?: number;
   mediaType?: "none" | "image" | "youtube" | "spotify" | "link";
@@ -165,11 +166,16 @@ function MediaBlock({ door }: { door: Door }) {
     </a>
   );
 }
-function ContentCard({ door }: { door: Door }) {
+function GiftQuestion({ door }: { door: Door }) {
+  if (!door.question?.trim()) return null;
+  return <section className="gift-question" aria-label="Una pregunta para ti"><h3>Una pregunta para ti</h3><p>{door.question}</p></section>;
+}
+function ContentCard({ door, includeQuestion=true }: { door: Door; includeQuestion?: boolean }) {
   return <div className={`content-card ${door.mediaType === "spotify" ? "has-spotify" : ""}`}>
     <MediaBlock door={door} />
     <FormattedText text={door.message} />
     {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}
+    {includeQuestion && <GiftQuestion door={door} />}
   </div>;
 }
 export default function AdventApp() {
@@ -504,6 +510,7 @@ export function Calendar({
       </section>
       <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
         <DialogContent
+          viewportCentered
           ref={dialogRef}
           className={`surprise ${surpriseTheme} daily-dialog`}
         >
@@ -515,8 +522,9 @@ export function Calendar({
             <DialogTitle>{showGift ? active?.title : "Antes de darle al play"}</DialogTitle>
             {active && (showGift ? <>
               <p className="gift-unlocked" role="status">{adminView ? "Vista previa del regalo" : "Reto superado. Este regalo ya es tuyo."}</p>
-              <ContentCard key={active.day} door={active} />
+              <ContentCard key={active.day} door={active} includeQuestion={false} />
               {active.day === 24 && <section className="playlist-finale"><h3>Tu banda sonora completa</h3>{(active.playlistUrl || user.playlistUrl) && safeUrl(active.playlistUrl || user.playlistUrl) ? <a className="day-link" href={active.playlistUrl || user.playlistUrl} target="_blank" rel="noreferrer">Abrir tu lista de {profileFor(user.username).playlist}</a> : <p>La lista está en preparación. Aquí aparecerá su enlace cuando esté lista.</p>}</section>}
+              <GiftQuestion door={active} />
             </> : active.challenge ? <DailyChallenge key={active.day} spec={active.challenge} onSolve={solve} admin={adminView} onBypass={()=>setAdminReveal(true)} /> : <p>Esta puerta todavía no está disponible.</p>)}
             <DialogDescription className="sr-only">
               Contenido especial del día {open?.day}
@@ -600,6 +608,7 @@ function DayEditor({
     [message, setMessage] = useState(
       door?.message ?? "Este rincón está esperando su historia.",
     ),
+    [question, setQuestion] = useState(door?.question ?? ""),
     [mediaType, setMediaType] = useState<Door["mediaType"]>(
       door?.mediaType ?? "none",
     ),
@@ -650,6 +659,7 @@ function DayEditor({
     day,
     title,
     message,
+    question,
     accent: door?.accent ?? "ruby",
     mediaType,
     mediaUrl,
@@ -697,6 +707,11 @@ function DayEditor({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
+        <label>
+          Pregunta para esta persona
+          <textarea name="question" rows={4} value={question} maxLength={2000} required={mediaType === "spotify" || mediaType === "youtube"} onChange={e=>setQuestion(e.target.value)} placeholder="Una pregunta relacionada con esta canción y su historia" />
+        </label>
+        <p className="question-editor-note">Aparece al final del regalo. Las canciones deben llevar una pregunta. Las reglas de la experiencia se prepararán aparte, en el día 1.</p>
         <div className="media-fields">
           <label>
             Contenido
@@ -820,6 +835,7 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
         day,
         title: f.get("title"),
         message: f.get("message"),
+        question: f.get("question"),
         accent: f.get("accent"),
         mediaType: f.get("mediaType"),
         mediaUrl: f.get("mediaUrl"),

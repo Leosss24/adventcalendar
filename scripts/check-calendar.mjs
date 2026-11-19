@@ -26,13 +26,16 @@ assert.throws(()=>challengeFor(0,"nhoa")); assert.throws(()=>challengeFor(25,"nh
 // Resolve the app's extensionless relative TS imports for the standalone Node test.
 const hook=registerHooks({resolve(specifier,context,nextResolve){try{return nextResolve(specifier,context);}catch(error){if(specifier.startsWith("./")&&!specifier.endsWith(".ts"))return nextResolve(specifier+".ts",context);throw error;}}});
 const { recipientDoor, blankDoor }=await import("../lib/calendar-content.ts");
-const secret={...blankDoor(2),title:"Título secreto",message:"Mi recuerdo privado",mediaType:"youtube",mediaUrl:"https://youtube.com/watch?v=ABCDEFGHIJK",linkUrl:"https://example.org/secreto",playlistUrl:"https://open.spotify.com/playlist/secret"};
+const secret={...blankDoor(2),title:"Título secreto",message:"Mi recuerdo privado",question:"Una pregunta privada",mediaType:"youtube",mediaUrl:"https://youtube.com/watch?v=ABCDEFGHIJK",linkUrl:"https://example.org/secreto",playlistUrl:"https://open.spotify.com/playlist/secret"};
 const before=recipientDoor(secret,"nhoa",new Date("2026-12-01T12:00:00Z"));
 assert.equal(before.available,false); assert.equal(before.message,""); assert.equal(before.mediaUrl,""); assert.equal(before.linkUrl,""); assert.equal(before.challenge,undefined); assert.notEqual(before.title,secret.title);
 assert.equal(before.playlistUrl,undefined);
+assert.equal(before.question,"");
 const unsolved=recipientDoor(secret,"nhoa",new Date("2026-12-02T12:00:00Z"));
 assert.ok(unsolved.challenge);assert.equal(unsolved.message,"");assert.equal(unsolved.mediaUrl,"");
+assert.equal(unsolved.question,"");
 assert.equal(recipientDoor({...secret,solvedAt:"2026-12-02T12:00:00Z"},"nhoa",new Date("2026-12-02T12:00:00Z")).message,secret.message);
+assert.equal(recipientDoor({...secret,solvedAt:"2026-12-02T12:00:00Z"},"nhoa",new Date("2026-12-02T12:00:00Z")).question,secret.question);
 assert.equal(recipientDoor(secret,"nhoa",new Date("2026-11-19T12:00:00Z"),true).message,secret.message);
 hook.deregister();
 const api=readFileSync(new URL("../app/api/calendar/route.ts",import.meta.url),"utf8");
@@ -53,5 +56,13 @@ assert.equal(database.prepare("SELECT solved_at FROM challenge_progress WHERE us
 save.run(2,1,"v1","2026-12-01T12:00:00Z");save.run(1,1,"v2","2026-12-01T13:00:00Z");
 assert.equal(database.prepare("SELECT COUNT(*) AS n FROM challenge_progress").get().n,3);
 assert.equal(database.prepare("SELECT playlist_url FROM users WHERE id=1").get().playlist_url,"");
+database.prepare("INSERT INTO doors(user_id,day,title,message,updated_at) VALUES (1,1,'Draft','Story','2026-11-19')").run();
+assert.equal(database.prepare("SELECT question FROM doors WHERE user_id=1 AND day=1").get().question,"");
 database.close();
+const dialogSource=readFileSync(new URL("../components/ui/dialog.tsx",import.meta.url),"utf8");
+assert.ok(dialogSource.includes('data-slot="dialog-positioner"'));
+assert.ok(dialogSource.includes('alignItems:"center",justifyContent:"center"'));
+const appSource=readFileSync(new URL("../app/advent-app.tsx",import.meta.url),"utf8");
+assert.ok(appSource.includes("viewportCentered"));
+assert.ok(appSource.includes('<GiftQuestion door={active} />'));
 console.log("96 retos validados: 20 juegos distintos + 4 acertijos por persona; soluciones válidas, pruebas incorrectas rechazadas, fechas Madrid y migraciones correctas.");

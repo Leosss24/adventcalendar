@@ -6,7 +6,7 @@ export const calendarProfiles: Record<string, { heading: string; description: st
   dawid: { heading: "Sube el volumen.", description: "Metal, metalcore y hardcore. Una puerta, un pequeño reto y algo nuevo que escuchar.", editorial: "Descubrimientos de metal, metalcore y hardcore elegidos para Dawid: grupo, canción y por qué puede gustarle. Sin afirmar gustos que aún no conocemos.", playlist: "Spotify" },
 };
 export function profileFor(username: string) { return calendarProfiles[username.toLowerCase()] ?? { heading: "Una sorpresa diaria.", description: "Un reto pequeño, una historia y una canción para cada día.", editorial: "Un calendario personal por completar.", playlist: "Spotify" }; }
-export function blankDoor(day: number) { return { day, title: "Regalo en preparación", message: "Este día está esperando su canción y su historia. Vuelve un poco más adelante.", accent: ["ruby","pine","gold"][(day-1)%3], mediaType: "none" as const, mediaUrl: "", linkUrl: "" }; }
+export function blankDoor(day: number) { return { day, title: "Regalo en preparación", message: "Este día está esperando su canción y su historia. Vuelve un poco más adelante.", question:"", accent: ["ruby","pine","gold"][(day-1)%3], mediaType: "none" as const, mediaUrl: "", linkUrl: "" }; }
 type StoredDoor = ReturnType<typeof blankDoor> & { userId?: number; openedAt?: string; solvedAt?: string; [key: string]: unknown };
 export function recipientDoor(door: StoredDoor, username: string, now: Date, admin = false) {
   const available = door.day <= availableDay(now);

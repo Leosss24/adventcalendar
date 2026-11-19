@@ -9,6 +9,12 @@
 
 Los regalos y enlaces se completan desde el panel de administrador. Se admiten texto enriquecido, vídeos de YouTube, Spotify (salvo Mery), imágenes subidas al sitio y enlaces adicionales. La lista personal se configura para cada receptor y aparece en la última puerta. Los títulos y textos son libres: no modifican los retos.
 
+Cada canción (Spotify o YouTube) debe incluir una pregunta relacionada para su receptor. El campo **Pregunta para esta persona** se muestra en un bloque al final del regalo, también después de la lista del día 24. El texto de la historia y la pregunta se guardan por separado. La pregunta queda oculta junto con el regalo hasta superar el reto de su día. Las peticiones antiguas que no incluyen el campo conservan la pregunta ya guardada.
+
+Por ahora se muestra la pregunta, sin formulario de respuestas. Las condiciones de la experiencia y las reglas del día 1 quedan pendientes de redactar con Leo.
+
+La ventana de reto/regalo se centra con un contenedor fijo al viewport, sin combinar traslaciones de Tailwind y del tema. El contenido largo tiene desplazamiento interno y conserva márgenes de seguridad.
+
 ## Calendario de retos
 
 Las cuatro personas tienen esta estructura, con variantes deterministas cuando encajan. No hace falta acertar canciones ni tener conocimientos musicales. Sin cronómetro, vidas, intentos limitados ni recursos externos.
