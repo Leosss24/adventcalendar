@@ -25,6 +25,8 @@ Los halos, la pared y los reflejos se calculan una sola vez por tamaño y se reu
 
 Las tarjetas de Nhoa añaden bordes luminosos, reflejo y brillo del número al pasar el puntero o recibir foco de teclado. Estos efectos son visuales: no modifican los retos, las fechas, el contenido ni la opacidad de los regalos bloqueados. Las fechas se abrevian como «2 dic.» en este modo para dejar espacio al icono en móvil.
 
+El modo Nhoa incorpora 18 fotografías de Freddie, en blanco y negro y atenuadas bajo los números. Las primeras 18 tarjetas usan fotos distintas; las seis últimas repiten algunas de ellas. Cada fotografía tiene un punto de encuadre propio, que se adapta al tamaño de la tarjeta sin animaciones continuas. Los archivos WebP suman aproximadamente 1,9 MB. El modo Navidad y los otros receptores no muestran estas fotos. La comparación con las tarjetas originales permanece únicamente en la vista local de diseño.
+
 ## Calendario de retos
 
 Las cuatro personas tienen esta estructura, con variantes deterministas cuando encajan. No hace falta acertar canciones ni tener conocimientos musicales. Sin cronómetro, vidas, intentos limitados ni recursos externos.

@@ -4,13 +4,15 @@ import { Calendar } from "../advent-app";
 import { blankDoor } from "@/lib/calendar-content";
 import { challengeFor, availableDay } from "@/lib/challenges";
 import type { Door } from "../advent-app";
+import "./photo-trial.css";
 
 export function NhoaDesignPreview() {
   const [open, setOpen] = useState<Door | null>(null);
   const [username,setUsername]=useState("nhoa");
+  const [photos,setPhotos]=useState(true);
   const days=Array.from({length:24},(_,i)=>({...blankDoor(i+1),available:i+1<=availableDay(),challenge:challengeFor(i+1,username)}));
   return (
-    <><label className="design-picker">Persona de prueba<select value={username} onChange={e=>{setUsername(e.target.value);setOpen(null);}}>{["nhoa","mery","manu","dawid"].map(name=><option key={name}>{name}</option>)}</select></label>
+    <div><div className="photo-trial-toolbar"><label className="design-picker">Persona de prueba<select value={username} onChange={e=>{setUsername(e.target.value);setOpen(null);}}>{["nhoa","mery","manu","dawid"].map(name=><option key={name}>{name}</option>)}</select></label>{username==="nhoa"&&<button type="button" className="photo-trial-toggle" aria-pressed={photos} onClick={()=>setPhotos(value=>!value)}>{photos ? "Fotos en blanco y negro" : "Tarjetas originales"}</button>}</div>
     <Calendar
       key={username}
       user={{ id: 0, username, displayName: username, role: "admin" }}
@@ -21,7 +23,8 @@ export function NhoaDesignPreview() {
         window.location.href = "/";
       }}
       adminView
+      cardPhotos={photos}
     />
-    </>
+    </div>
   );
 }

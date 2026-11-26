@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { DailyChallenge } from "@/components/daily-challenge";
 import { SpotifyPlayer } from "@/components/spotify-player";
 import { NhoaNeon } from "@/components/nhoa-neon";
+import { useNhoaCardPhotos } from "@/components/nhoa-card-photos";
 import { profileFor } from "@/lib/calendar-content";
 import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
 import "./daily-challenge.css";
@@ -355,6 +356,7 @@ export function Calendar({
   logout,
   adminView = false,
   onBack,
+  cardPhotos = true,
 }: {
   user: User;
   doors: Door[];
@@ -363,11 +365,14 @@ export function Calendar({
   logout: () => void;
   adminView?: boolean;
   onBack?: () => void;
+  cardPhotos?: boolean;
 }) {
   const isNhoa = user.username.toLowerCase() === "nhoa",
     [nhoaMode, setNhoaMode] = useState(false),
     [adminReveal, setAdminReveal] = useState(false),
     [won, setWon] = useState<Record<number, Door>>({});
+  const cardGrid = useRef<HTMLDivElement>(null);
+  useNhoaCardPhotos(cardGrid, isNhoa && nhoaMode && cardPhotos);
   const active = open ? won[open.day] ?? open : null;
   const showGift = !!active && (adminView ? adminReveal : !!active.solvedAt);
   const solve = async (proof: ChallengeProof) => {
@@ -489,13 +494,14 @@ export function Calendar({
             <Gift className="legend-gift locked" /> aún no
           </div>
         </div>
-        <div className="door-grid">
+        <div ref={cardGrid} className="door-grid">
           {doors.map((d, i) => {
             const locked = !d.available,
               canOpen = adminView || !locked;
             return (
               <button
                 key={d.day}
+                data-day={d.day}
                 className={`door ${d.accent} ${locked && isNhoa ? "gift-locked" : locked ? "is-locked" : ""} ${[0, 5, 11, 17].includes(i) ? "tall" : ""}`}
                 disabled={!canOpen}
                 onClick={() => canOpen && setOpen(won[d.day] ?? d)}
