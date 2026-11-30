@@ -23,7 +23,7 @@ export function NhoaNeon({ quiet, host, controlsHost, onReady, ambientReady = fa
     {controlsHost && createPortal(<div className="nhoa-neon nhoa-neon-controls"><div className="neon-controls" aria-label="Ambiente del calendario">
       <button type="button" data-audio aria-pressed="false"><Volume2 aria-hidden="true" /><span>Activar ambiente</span></button>
       <button type="button" data-motion aria-pressed="true"><Pause aria-hidden="true" /><span>Pausar efectos</span></button>
-      <label className="nn-volume" hidden>Volumen<input type="range" aria-label="Volumen del ambiente" min="0" max="20" step="1" defaultValue="7" /></label>
+      <label className="nn-volume" hidden>Volumen<input type="range" aria-label="Volumen del ambiente" min="0" max="20" step="1" defaultValue="20" /></label>
     </div>
     <p className="nn-status" role="status" aria-live="polite">Sonido ambiente apagado.</p></div>, controlsHost)}
   </div></>;
