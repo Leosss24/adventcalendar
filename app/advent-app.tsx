@@ -183,7 +183,7 @@ function ContentCard({ door, includeQuestion=true }: { door: Door; includeQuesti
   return <div className={`content-card ${door.mediaType === "spotify" ? "has-spotify" : ""}`}>
     {quote && <div className="song-quote"><small>Quédate con esta frase</small><blockquote>«<InlineText text={quote} />»</blockquote></div>}
     <MediaBlock door={door} />
-    {message && <section className="song-story" aria-label="Lo que significa para mí"><h3>Lo que significa para mí</h3><FormattedText text={message} /></section>}
+    {message && <section className="song-story" aria-label="Sobre la canción"><h3>Sobre la canción</h3><FormattedText text={message} /></section>}
     {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}
     {includeQuestion && <GiftQuestion door={door} />}
   </div>;
@@ -713,7 +713,7 @@ function DayEditor({
         <label>Frase de la canción
           <textarea rows={3} value={lyric} onChange={e=>setLyric(e.target.value)} placeholder="La frase de la letra que quieres destacar" />
         </label>
-        <label htmlFor="song-story-editor">Lo que significa para mí</label>
+        <label htmlFor="song-story-editor">Sobre la canción</label>
         <p className="editor-guidance">Cuenta qué te recuerda esta canción, cuándo te acompañó o por qué la has elegido. Es opcional: el bloque solo se verá cuando añadas texto.</p>
         {door?.challenge && <p className="editor-challenge-note">Reto del día: {door.challenge.title}. Se muestra antes del regalo y no se cambia al editar el título.</p>}
         <div className="format-toolbar" aria-label="Formato del mensaje">
