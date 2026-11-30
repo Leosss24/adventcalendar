@@ -63,6 +63,8 @@
 
 /* Keep the artwork, calendar and introduction in separate desktop columns. */
 @media(min-width:1200px) {
+  .nhoa-theme .calendar-shell { padding-top:102px; }
+  .nhoa-theme .nhoa-neon-background .nn-scene { top:64px; }
   .nhoa-theme .calendar-shell { max-width:2400px; padding-left:clamp(24px,3vw,70px); padding-right:clamp(24px,3vw,70px); grid-template-columns:minmax(0, .9fr) minmax(0, 1.25fr) minmax(260px, .85fr); gap:clamp(24px,2.5vw,60px); align-items:start; }
   .nhoa-theme .calendar-shell:before { content:""; grid-column:1; grid-row:1; }
   .nhoa-theme .door-grid { grid-column:2; grid-row:1; }
