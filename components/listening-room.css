@@ -1,0 +1,28 @@
+.listening-room { position:relative; isolation:isolate; overflow:hidden; border:1px solid #aaa6f540; border-radius:18px; padding:24px; margin-top:20px; color:#d8e5f2; background:#17131f; transition:background .5s,box-shadow .5s,border-color .5s; }
+.room-content,.room-mixer { position:relative; z-index:1; }
+.room-lights { position:absolute; inset:0; pointer-events:none; opacity:0; background:radial-gradient(ellipse at 0 10%,#aaa6f53d,transparent 55%),radial-gradient(ellipse at 100% 70%,#aef2e22b,transparent 60%); transition:opacity .6s; }
+.mood-night { background:#050509; }
+.mood-neon { border-color:#aef2e2; box-shadow:inset 0 0 28px #aaa6f52b,0 0 18px #aef2e226; }
+.mood-neon .room-lights { opacity:1; animation:room-glow 7s ease-in-out infinite alternate; }
+.mood-christmas { background-color:#14201e; border-color:#e4b7569c; }
+.mood-christmas .room-lights::after { content:""; position:absolute; inset:0; opacity:.5; background-image:radial-gradient(circle,#ffe4a8 1px,transparent 2px),radial-gradient(circle,#fff9 1px,transparent 2px); background-size:75px 100px,130px 160px; animation:room-snow 20s linear infinite; }
+.mood-christmas .room-lights { opacity:1; }
+.mood-night.mood-christmas { background-color:#070e0d; }
+.room-mixer { display:grid; justify-items:center; gap:14px; border:0; border-top:1px solid #d8e5f229; padding:26px 0 0; margin:26px 0 0; text-align:center; min-width:0; }
+.room-mixer .room-mixer-title { font:500 22px/1.3 Georgia,serif; margin:0; color:#d8e5f2; }
+.room-mixer p { max-width:42ch; margin:0; font:14px/1.6 Arial,sans-serif; color:#c6c8d3; text-wrap:balance; }
+.room-buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; width:100%; }
+.room-buttons button { display:flex; align-items:center; gap:8px; min-height:44px; border:1px solid #d8e5f245; border-radius:24px; padding:10px 14px; background:#08080d80; color:#d8e5f2; cursor:pointer; font:14px Arial,sans-serif; }
+.room-buttons button[aria-pressed=true] { background:#aaa6f52e; border-color:#aef2e2; color:#aef2e2; box-shadow:0 0 14px #aef2e21c; }
+.room-buttons button:focus-visible,.room-reset:focus-visible { outline:2px solid #aef2e2; outline-offset:4px; }
+.room-reset { min-height:44px; margin:0; border:0; background:none; color:#c6c8d3; text-decoration:underline; text-underline-offset:4px; cursor:pointer; padding:10px 12px; font:14px/1.6 Arial,sans-serif; }
+.room-reset:disabled { opacity:.4; cursor:default; }
+.song-quote { margin:4px 0 26px; padding:18px 0; text-align:center; }
+.song-quote small { display:block; color:#aef2e2; text-transform:uppercase; letter-spacing:.15em; font:12px Arial,sans-serif; margin-bottom:16px; }
+.song-quote blockquote { margin:0; color:#e9ecfa; font:italic clamp(20px,3.5vw,27px)/1.55 Georgia,serif; text-wrap:balance; white-space:pre-line; overflow-wrap:anywhere; }
+.mood-neon .song-quote blockquote { text-shadow:0 0 24px #aaa6f57a; }
+.mood-christmas .song-quote small { color:#e4b756; }
+@keyframes room-glow { to { filter:brightness(1.25); } }
+@keyframes room-snow { to { background-position:15px 100px,-10px 160px; } }
+@media(max-width:580px) { .listening-room { padding:18px 14px; } .song-quote blockquote { font-size:23px; } }
+@media(prefers-reduced-motion:reduce) { .listening-room,.room-lights,.room-lights::after { animation:none!important; transition:none!important; } }

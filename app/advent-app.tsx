@@ -1,5 +1,8 @@
 "use client";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { NhoaLoading } from "@/components/nhoa-loading";
+import { NhoaWelcome } from "@/components/nhoa-welcome";
+import { SecretChristmas, SecretGiftEditor } from "@/components/secret-christmas";
 import {
   Gift,
   LogOut,
@@ -18,8 +21,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { DailyChallenge } from "@/components/daily-challenge";
 import { SpotifyPlayer } from "@/components/spotify-player";
+import { ListeningRoom } from "@/components/listening-room";
 import { NhoaNeon } from "@/components/nhoa-neon";
 import { useNhoaCardPhotos } from "@/components/nhoa-card-photos";
+import { dayPhotos } from "@/lib/nhoa-card-photos";
 import { profileFor } from "@/lib/calendar-content";
 import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
 import "./daily-challenge.css";
@@ -173,9 +178,16 @@ function GiftQuestion({ door }: { door: Door }) {
   return <section className="gift-question" aria-label="Una pregunta para ti"><h3>Una pregunta para ti</h3><p>{door.question}</p></section>;
 }
 function ContentCard({ door, includeQuestion=true }: { door: Door; includeQuestion?: boolean }) {
+  const lines = door.message.split("\n");
+  const quoteStart = lines.findIndex(line => line.startsWith("> "));
+  let quoteEnd = quoteStart;
+  while (quoteEnd >= 0 && quoteEnd < lines.length && lines[quoteEnd].startsWith("> ")) quoteEnd++;
+  const quote = quoteStart < 0 ? "" : lines.slice(quoteStart, quoteEnd).map(line => line.slice(2)).join("\n");
+  const message = quoteStart < 0 ? door.message : [...lines.slice(0, quoteStart), ...lines.slice(quoteEnd)].join("\n").trim();
   return <div className={`content-card ${door.mediaType === "spotify" ? "has-spotify" : ""}`}>
+    {quote && <div className="song-quote"><small>Quédate con esta frase</small><blockquote>«<InlineText text={quote} />»</blockquote></div>}
     <MediaBlock door={door} />
-    <FormattedText text={door.message} />
+    <FormattedText text={message} />
     {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}
     {includeQuestion && <GiftQuestion door={door} />}
   </div>;
@@ -293,6 +305,7 @@ export default function AdventApp() {
       open={open}
       setOpen={setOpen}
       logout={logout}
+      calendarDataReady={doors.length === 24}
     />
   );
 }
@@ -356,6 +369,7 @@ export function Calendar({
   adminView = false,
   onBack,
   cardPhotos = true,
+  calendarDataReady = true,
 }: {
   user: User;
   doors: Door[];
@@ -365,15 +379,32 @@ export function Calendar({
   adminView?: boolean;
   onBack?: () => void;
   cardPhotos?: boolean;
+  calendarDataReady?: boolean;
 }) {
   const isNhoa = user.username.toLowerCase() === "nhoa",
-    [nhoaMode, setNhoaMode] = useState(false),
+    [nhoaMode, setNhoaMode] = useState(true),
     [adminReveal, setAdminReveal] = useState(false),
     [won, setWon] = useState<Record<number, Door>>({});
   const cardGrid = useRef<HTMLDivElement>(null);
+  const [minimumElapsed, setMinimumElapsed] = useState(false);
+  const [neonReady, setNeonReady] = useState(false);
+  const [introFinished, setIntroFinished] = useState(false);
+  const finishIntro = useCallback(() => setIntroFinished(true), []);
+  const markNeonReady = useCallback(() => setNeonReady(true), []);
+  useEffect(() => {
+    const timer = setTimeout(() => setMinimumElapsed(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
+  const nhoaPrepared = minimumElapsed && neonReady && calendarDataReady;
+  const loadingNhoa = isNhoa && nhoaMode && !introFinished;
   useNhoaCardPhotos(cardGrid, isNhoa && nhoaMode && cardPhotos);
   const active = open ? won[open.day] ?? open : null;
   const showGift = !!active && (adminView ? adminReveal : !!active.solvedAt);
+  const [secretDiscovery, setSecretDiscovery] = useState(0);
+  const closeDay = () => {
+    if (isNhoa && open?.day === 24 && showGift) setSecretDiscovery(value => value + 1);
+    setOpen(null);
+  };
   const solve = async (proof: ChallengeProof) => {
     if (!active) return;
     if (adminView) { setAdminReveal(true); return; }
@@ -383,15 +414,12 @@ export function Calendar({
   };
   const dialogRef = useRef<HTMLDivElement>(null);
   const [neonHost, setNeonHost] = useState<HTMLElement | null>(null);
+  const [neonControlsHost, setNeonControlsHost] = useState<HTMLDivElement | null>(null);
   useEffect(()=>{setWon({});setAdminReveal(false);},[user.id]);
   useEffect(() => {
     setAdminReveal(false);
     if (dialogRef.current) dialogRef.current.scrollTop = 0;
   }, [open?.day]);
-  useEffect(() => {
-    if (isNhoa)
-      setNhoaMode(localStorage.getItem("nhoa-calendar-mode") === "nhoa");
-  }, [isNhoa]);
   useEffect(() => {
     if (!open || adminView) return;
     fetch("/api/calendar", {
@@ -402,10 +430,6 @@ export function Calendar({
   }, [open?.day, adminView]);
   const changeNhoaMode = (checked: boolean) => {
       setNhoaMode(checked);
-      localStorage.setItem(
-        "nhoa-calendar-mode",
-        checked ? "nhoa" : "christmas",
-      );
     },
     theme = isNhoa
       ? nhoaMode
@@ -429,12 +453,11 @@ export function Calendar({
     <main
       ref={setNeonHost}
       className={`calendar-page ${theme} ${adminView ? "admin-preview" : ""}`}
+      aria-busy={loadingNhoa}
     >
-      <header>
-        <div className="brand">
-          <span>CA</span>
-          <b>Calendario de Adviento</b>
-        </div>
+      {loadingNhoa && <NhoaLoading ready={nhoaPrepared} onComplete={finishIntro} />}
+      <header inert={loadingNhoa}>
+        <div className="calendar-wordmark">No hay espacio en las estanterías</div>
         <div className="header-actions">
           {isNhoa && (
             <div className="mode-toggle" aria-label="Estilo del calendario">
@@ -457,9 +480,7 @@ export function Calendar({
             </div>
           )}
           <div className="hello">
-            {adminView
-              ? `Vista de ${user.displayName}`
-              : `Para ${user.displayName}`}
+            <span className="calendar-person-name">{isNhoa ? "Nhoa" : user.displayName}</span>
             {onBack && (
               <button className="back-admin" onClick={onBack}>
                 ← Volver al panel
@@ -471,9 +492,9 @@ export function Calendar({
           </div>
         </div>
       </header>
-      <section className="calendar-shell">
+      <section className="calendar-shell" inert={loadingNhoa}>
         <div className="calendar-copy">
-          <p className="eyebrow">
+          {!isNhoa && <p className="eyebrow">
             {isNhoa
               ? nhoaMode
                 ? "No hay espacio en las estanterías · 2026"
@@ -483,15 +504,17 @@ export function Calendar({
                 : user.username === "manu"
                   ? "Un diciembre azul · 2026"
                   : "Diciembre · 2026"}
-          </p>
-          {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} host={neonHost} />}
+          </p>}
+          {isNhoa && nhoaMode && <NhoaNeon quiet={!!open} host={neonHost} controlsHost={neonControlsHost} onReady={markNeonReady} ambientReady={introFinished} />}
           <h1 className={isNhoa ? "nhoa-title" : undefined}><em>{profileFor(user.username).heading}</em></h1>
           <p>{profileFor(user.username).description}</p>
+          {isNhoa && <NhoaWelcome ready={!loadingNhoa && introFinished} preview={adminView} />}
           <p className="calendar-schedule">Del 1 al 24 de diciembre de 2026 · {isNhoa ? "Una tarjeta al día y Hora de Vitoria/Gazteiz" : "Una puerta al día · Hora de Madrid"}</p>
           <div className="legend">
             <Gift className="legend-gift" /> disponible{" "}
             <Gift className="legend-gift locked" /> aún no
           </div>
+          <div ref={setNeonControlsHost} className="nhoa-controls-slot" />
         </div>
         <div ref={cardGrid} className="door-grid">
           {doors.map((d, i) => {
@@ -516,13 +539,15 @@ export function Calendar({
               </button>
             );
           })}
+          {isNhoa && <SecretChristmas key={user.id} userId={user.id} preview={adminView} discovery={secretDiscovery} />}
         </div>
       </section>
-      <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
+      <Dialog open={!!open} onOpenChange={(v) => !v && closeDay()}>
         <DialogContent
           viewportCentered
           ref={dialogRef}
-          className={`surprise ${surpriseTheme} daily-dialog`}
+          className={`surprise ${surpriseTheme} daily-dialog ${isNhoa && open ? "has-gift-photo" : ""}`}
+          style={isNhoa && open ? {"--gift-photo": `url("${dayPhotos[open.day - 1]?.src}")`} as CSSProperties : undefined}
         >
           <DialogHeader>
             <div className="gift-mark">
@@ -532,7 +557,7 @@ export function Calendar({
             <DialogTitle>{showGift ? active?.title : "Antes de darle al play"}</DialogTitle>
             {active && (showGift ? <>
               <p className="gift-unlocked" role="status">{adminView ? "Vista previa del regalo" : "Reto superado. Este regalo ya es tuyo."}</p>
-              <ContentCard key={active.day} door={active} includeQuestion={false} />
+              <ListeningRoom key={active.day}><ContentCard door={active} includeQuestion={false} /></ListeningRoom>
               {active.day === 24 && <section className="playlist-finale"><h3>Tu banda sonora completa</h3>{(active.playlistUrl || user.playlistUrl) && safeUrl(active.playlistUrl || user.playlistUrl) ? <a className="day-link" href={active.playlistUrl || user.playlistUrl} target="_blank" rel="noreferrer">Abrir tu lista de {profileFor(user.username).playlist}</a> : <p>La lista está en preparación. Aquí aparecerá su enlace cuando esté lista.</p>}</section>}
               <GiftQuestion door={active} />
             </> : active.challenge ? <DailyChallenge key={active.day} spec={active.challenge} onSolve={solve} admin={adminView} onBypass={()=>setAdminReveal(true)} /> : <p>Esta puerta todavía no está disponible.</p>)}
@@ -540,7 +565,7 @@ export function Calendar({
               Contenido especial del día {open?.day}
             </DialogDescription>
           </DialogHeader>
-          <button className="primary" onClick={() => setOpen(null)}>
+          <button className="primary" onClick={closeDay}>
             Volver al calendario
           </button>
           {adminView && open && (
@@ -701,7 +726,7 @@ function DayEditor({
             Título
           </button>
           <button type="button" onClick={() => format("> ", "", true)}>
-            Cita
+            Frase de la canción
           </button>
           <button type="button" onClick={() => format("- ", "", true)}>
             Lista
@@ -965,6 +990,7 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
               ))}
             </div>
             {people.find(p=>p.id===selected) && <PlaylistEditor key={`${selected}-${people.find(p=>p.id===selected)?.playlistUrl}`} user={people.find(p=>p.id===selected)!} onSaved={async()=>{await load();setStatus("Lista guardada");}} />}
+            {people.find(p=>p.id===selected)?.username === "nhoa" && <SecretGiftEditor key={`secret-${selected}`} userId={selected} />}
             <OpeningInfo door={door} />
             <DayEditor
               key={`${selected}-${day}-${door?.updatedAt ?? door?.title}`}

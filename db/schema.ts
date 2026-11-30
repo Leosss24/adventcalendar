@@ -68,3 +68,13 @@ export const challengeProgress = sqliteTable("challenge_progress", {
   version: text("version").notNull(),
   solvedAt: text("solved_at").notNull(),
 }, (t) => [primaryKey({ columns: [t.userId, t.day, t.version] })]);
+export const secretGifts = sqliteTable("secret_gifts", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").notNull().default(""),
+  discoveredAt: text("discovered_at"),
+  updatedAt: text("updated_at").notNull(),
+});
+export const contentRevisions = sqliteTable("content_revisions", {
+  revision: text("revision").primaryKey(),
+  appliedAt: text("applied_at").notNull(),
+});

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+
+registerHooks({resolve(specifier,context,next){return next(specifier==='./challenges'&&context.parentURL?.endsWith('/lib/secret-gift.ts')?'./challenges.ts':specifier,context);}});
+const {secretGiftStatus,christmasGiftAvailable}=await import('../lib/secret-gift.ts');
+const gift={code:'TEST-NOT-A-REAL-CODE',discoveredAt:'2026-12-24T12:00:00Z'};
+const before=new Date('2026-12-24T22:59:59.999Z'), midnight=new Date('2026-12-24T23:00:00Z');
+assert.equal(christmasGiftAvailable(before),false);
+assert.equal(christmasGiftAvailable(midnight),true);
+assert.deepEqual(secretGiftStatus(gift,true,before),{discovered:true,available:false});
+assert.ok(!('code' in secretGiftStatus(gift,true,before)),'Code is absent from responses before Madrid midnight');
+assert.ok(!('code' in secretGiftStatus(gift,false,midnight)),'A solved day 24 is required');
+assert.ok(!('code' in secretGiftStatus({...gift,discoveredAt:null},true,midnight)),'Closing day 24 is required');
+assert.equal(secretGiftStatus(gift,true,midnight).code,gift.code);
+assert.equal(secretGiftStatus(gift,false,before,true).code,gift.code,'Admin previews bypass the date');
+const db=new DatabaseSync(':memory:');
+const journal=JSON.parse(readFileSync(new URL('../drizzle/meta/_journal.json',import.meta.url),'utf8'));
+for(const migration of journal.entries)db.exec(readFileSync(new URL(`../drizzle/${migration.tag}.sql`,import.meta.url),'utf8'));
+db.exec("INSERT INTO users (id,username,display_name,password_hash,role,created_at) VALUES (1,'nhoa','Nhoa','unused','user','2026-11-30')");
+db.prepare('INSERT INTO secret_gifts(user_id,code,updated_at) VALUES (?,?,?)').run(1,gift.code,'2026-12-01');
+const discover=db.prepare("INSERT INTO secret_gifts(user_id,code,discovered_at,updated_at) VALUES (?,'',?,?) ON CONFLICT(user_id) DO UPDATE SET discovered_at=COALESCE(secret_gifts.discovered_at,excluded.discovered_at),updated_at=excluded.updated_at");
+discover.run(1,'2026-12-24','2026-12-24');discover.run(1,'2026-12-25','2026-12-25');
+assert.equal(db.prepare('SELECT code FROM secret_gifts').get().code,gift.code,'Discovery preserves the stored code');
+assert.equal(db.prepare('SELECT discovered_at FROM secret_gifts').get().discovered_at,'2026-12-24','Discovery is persistent and idempotent');
+db.close();
+console.log('Tarjeta 25: medianoche Madrid, contenido oculto hasta desbloqueo, acceso admin y descubrimiento persistente validados.');

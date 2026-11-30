@@ -1,0 +1,15 @@
+.nhoa-welcome-trigger { display:flex; align-items:center; justify-content:center; gap:9px; width:fit-content; max-width:100%; min-height:44px; margin:16px auto 12px; padding:10px 14px; border:1px solid #aaa6f54d; border-radius:24px; background:#0b0a12d9; color:#e7e2ff; font:14px/1.4 Arial,sans-serif; cursor:pointer; transition:border-color .2s,box-shadow .2s; }
+.nhoa-welcome-trigger svg { width:17px; height:17px; color:#aef2e2; }
+.nhoa-welcome-trigger:hover { border-color:#aaa6f5; box-shadow:0 0 20px #aaa6f522; }
+.nhoa-welcome-dialog { max-width:620px!important; max-height:calc(100dvh - 32px); overflow-y:auto; padding:clamp(24px,4vw,42px)!important; border:1px solid #aaa6f573!important; border-radius:20px!important; color:#e8eaf2; background:radial-gradient(ellipse at 10% 0,#aaa6f518,transparent 50%),#0b0a10!important; box-shadow:0 24px 100px #000a,0 0 50px #aaa6f51a; }
+.nhoa-welcome-dialog [data-slot=dialog-header] { text-align:left; gap:10px; }
+.nhoa-welcome-icon { display:grid; place-items:center; width:44px; height:44px; border:1px solid #aaa6f55c; border-radius:50%; color:#aef2e2; box-shadow:0 0 20px #aaa6f521; margin-bottom:6px; }
+.nhoa-welcome-kicker { color:#aef2e2; font:12px/1.5 Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; margin:0; }
+.nhoa-welcome-dialog [data-slot=dialog-title] { font:500 clamp(28px,4vw,36px)/1.15 Georgia,serif; color:#e7e2ff; margin:0; text-wrap:balance; }
+.nhoa-welcome-dialog [data-slot=dialog-description] { color:#bfc5d5; font:14px/1.6 Arial,sans-serif; }
+.nhoa-welcome-letter { font:16px/1.75 Georgia,serif; }
+.nhoa-welcome-letter p { margin:0 0 15px; }
+.nhoa-welcome-signature { font:400 clamp(22px,3vw,28px)/1.5 "Palatino Linotype",Palatino,Georgia,serif; letter-spacing:.045em; color:#e7e2ff; padding-top:12px; }
+.nhoa-welcome-enter { min-height:46px; width:100%; padding:12px 18px; border:1px solid #aaa6f5; border-radius:10px; background:#aaa6f5; color:#121018; font:700 14px/1.5 Arial,sans-serif; cursor:pointer; }
+.nhoa-welcome-reminder { color:#bfc5d5; font:13px/1.6 Arial,sans-serif; margin:0; text-align:center; }
+.nhoa-welcome-trigger:focus-visible,.nhoa-welcome-enter:focus-visible { outline:2px solid #aef2e2; outline-offset:4px; }

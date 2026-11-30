@@ -1,0 +1,19 @@
+.nhoa-loading { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:32px; overflow:hidden; background:radial-gradient(ellipse at 15% 26%,#945cff17,transparent 42%),radial-gradient(ellipse at 83% 80%,#3cffd00a,transparent 43%),linear-gradient(140deg,#050606,#090707 65%,#160804); }
+.nhoa-loading-glow { position:absolute; width:min(720px,90vw); height:250px; border-radius:50%; background:radial-gradient(ellipse,#aaa6f512,transparent 70%); pointer-events:none; }
+@font-face { font-family:"Dancing Script"; src:url("/fonts/dancing-script.ttf") format("truetype"); font-weight:400 700; font-style:normal; font-display:swap; }
+.nhoa-loading-title { position:relative; max-width:100%; margin:0; text-align:center; font:500 clamp(32px,6vw,82px)/1.45 "Dancing Script","Segoe Script",cursive; color:#e5e1ff; text-shadow:0 0 2px #fff9,0 0 10px #aaa6f580,0 0 26px #945cff66,0 0 55px #945cff29; }
+.nhoa-loading-line { display:grid; width:max-content; max-width:100%; margin:auto; white-space:pre; }
+.nhoa-loading-line > span { grid-area:1/1; text-align:left; }
+.nhoa-loading-reserve { visibility:hidden; }
+.nhoa-loading-reduced { display:none; }
+.nhoa-loading { opacity:1; transition:opacity 1s cubic-bezier(.22,1,.36,1); }
+.nhoa-loading-content { position:relative; width:100%; display:grid; justify-items:center; gap:44px; transition:transform .9s ease,filter .9s ease,opacity .8s ease; }
+.nhoa-loading.is-leaving { opacity:0; }
+.nhoa-loading.is-leaving .nhoa-loading-content { transform:translateY(-14px) scale(1.025); filter:blur(7px); opacity:0; }
+.nhoa-loading-progress { position:relative; width:min(300px,75vw); }
+.nhoa-loading-progress-label { display:flex; justify-content:space-between; gap:16px; color:#d8e5f2b3; font:13px/1.5 Arial,sans-serif; margin-bottom:12px; }
+.nhoa-loading-progress-label > span:last-child { color:#aef2e2; font-variant-numeric:tabular-nums; }
+.nhoa-loading-track { height:4px; background:#aaa6f51f; border-radius:9px; }
+.nhoa-loading-track > div { height:100%; border-radius:inherit; background:linear-gradient(90deg,#aaa6f5,#aef2e2); box-shadow:0 0 10px #aaa6f580,0 0 18px #aef2e240; transition:width .25s linear; }
+@media(prefers-reduced-motion:reduce) { .nhoa-loading,.nhoa-loading-content,.nhoa-loading-track > div { transition:none; } .nhoa-loading.is-leaving .nhoa-loading-content { transform:none; filter:none; } }
+@media(prefers-reduced-motion:reduce) { .nhoa-loading-writing { display:none; } .nhoa-loading-reduced { display:block; } }
