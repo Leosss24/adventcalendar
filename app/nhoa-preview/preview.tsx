@@ -12,7 +12,7 @@ export function NhoaDesignPreview() {
   const [photos,setPhotos]=useState(true);
   const days=Array.from({length:24},(_,i)=>({...blankDoor(i+1),available:i+1<=availableDay(),challenge:challengeFor(i+1,username)}));
   return (
-    <div><div className="photo-trial-toolbar"><label className="design-picker">Persona de prueba<select value={username} onChange={e=>{setUsername(e.target.value);setOpen(null);}}>{["nhoa","mery","manu","dawid"].map(name=><option key={name}>{name}</option>)}</select></label>{username==="nhoa"&&<button type="button" className="photo-trial-toggle" aria-pressed={photos} onClick={()=>setPhotos(value=>!value)}>{photos ? "Fotos en blanco y negro" : "Tarjetas originales"}</button>}</div>
+    <div><div className="photo-trial-toolbar"><label className="design-picker">Persona de prueba<select value={username} onChange={e=>{setUsername(e.target.value);setOpen(null);}}>{["nhoa"].map(name=><option key={name}>{name}</option>)}</select></label>{username==="nhoa"&&<button type="button" className="photo-trial-toggle" aria-pressed={photos} onClick={()=>setPhotos(value=>!value)}>{photos ? "Fotos en blanco y negro" : "Tarjetas originales"}</button>}</div>
     <Calendar
       key={username}
       user={{ id: 0, username, displayName: username, role: "admin" }}

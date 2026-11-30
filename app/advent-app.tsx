@@ -3,7 +3,6 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Gift,
   LogOut,
-  Plus,
   Sparkles,
   Users,
   CalendarDays,
@@ -856,23 +855,6 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
     setStatus("Contenido guardado");
     await load(); } catch(e) { setStatus((e as Error).message); }
   };
-  const add = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    await json("/api/admin", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        action: "create",
-        username: f.get("username"),
-        displayName: f.get("displayName"),
-        password: f.get("password"),
-      }),
-    });
-    e.currentTarget.reset();
-    setStatus("Persona añadida");
-    await load();
-  };
   const reset = async (p: User) => {
     const password = prompt(`Nueva contraseña para ${p.displayName}`);
     if (password) {
@@ -1018,20 +1000,6 @@ function Admin({ user, logout }: { user: User; logout: () => void }) {
                 </div>
               ))}
             </div>
-            <form className="add-person" onSubmit={add}>
-              <h3>
-                <Plus /> Nueva persona
-              </h3>
-              <input name="displayName" placeholder="Nombre visible" required />
-              <input name="username" placeholder="Usuario" required />
-              <input
-                name="password"
-                type="password"
-                placeholder="Contraseña inicial"
-                required
-              />
-              <button className="secondary">Añadir calendario</button>
-            </form>
           </section>
         </div>
       </section>
