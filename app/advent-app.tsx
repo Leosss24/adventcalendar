@@ -26,6 +26,7 @@ import { NhoaNeon } from "@/components/nhoa-neon";
 import { useNhoaCardPhotos } from "@/components/nhoa-card-photos";
 import { dayPhotos } from "@/lib/nhoa-card-photos";
 import { profileFor } from "@/lib/calendar-content";
+import { splitSongMessage, joinSongMessage } from "@/lib/song-message";
 import type { ChallengeSpec, ChallengeProof } from "@/lib/challenges";
 import "./daily-challenge.css";
 import "./nhoa-neon.css";
@@ -178,16 +179,11 @@ function GiftQuestion({ door }: { door: Door }) {
   return <section className="gift-question" aria-label="Una pregunta para ti"><h3>Una pregunta para ti</h3><p>{door.question}</p></section>;
 }
 function ContentCard({ door, includeQuestion=true }: { door: Door; includeQuestion?: boolean }) {
-  const lines = door.message.split("\n");
-  const quoteStart = lines.findIndex(line => line.startsWith("> "));
-  let quoteEnd = quoteStart;
-  while (quoteEnd >= 0 && quoteEnd < lines.length && lines[quoteEnd].startsWith("> ")) quoteEnd++;
-  const quote = quoteStart < 0 ? "" : lines.slice(quoteStart, quoteEnd).map(line => line.slice(2)).join("\n");
-  const message = quoteStart < 0 ? door.message : [...lines.slice(0, quoteStart), ...lines.slice(quoteEnd)].join("\n").trim();
+  const {quote, story: message} = splitSongMessage(door.message);
   return <div className={`content-card ${door.mediaType === "spotify" ? "has-spotify" : ""}`}>
     {quote && <div className="song-quote"><small>Quédate con esta frase</small><blockquote>«<InlineText text={quote} />»</blockquote></div>}
     <MediaBlock door={door} />
-    <FormattedText text={message} />
+    {message && <section className="song-story" aria-label="Lo que significa para mí"><h3>Lo que significa para mí</h3><FormattedText text={message} /></section>}
     {door.linkUrl && safeUrl(door.linkUrl) && <a className="day-link secondary-link" href={door.linkUrl} target="_blank" rel="noreferrer">Escuchar o ver contenido relacionado</a>}
     {includeQuestion && <GiftQuestion door={door} />}
   </div>;
@@ -641,8 +637,9 @@ function DayEditor({
 }) {
   const [title, setTitle] = useState(door?.title ?? "Una sorpresa para ti"),
     [message, setMessage] = useState(
-      door?.message ?? "Este rincón está esperando su historia.",
+      splitSongMessage(door?.message ?? "").story,
     ),
+    [lyric, setLyric] = useState(splitSongMessage(door?.message ?? "").quote),
     [question, setQuestion] = useState(door?.question ?? ""),
     [mediaType, setMediaType] = useState<Door["mediaType"]>(
       door?.mediaType ?? "none",
@@ -693,7 +690,7 @@ function DayEditor({
     ...door,
     day,
     title,
-    message,
+    message: joinSongMessage(lyric, message),
     question,
     accent: door?.accent ?? "ruby",
     mediaType,
@@ -712,8 +709,12 @@ function DayEditor({
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
-        <label>Mensaje</label>
-        <p className="editor-guidance">{profileFor(username ?? "").editorial}</p>
+        <input type="hidden" name="message" value={joinSongMessage(lyric, message)} />
+        <label>Frase de la canción
+          <textarea rows={3} value={lyric} onChange={e=>setLyric(e.target.value)} placeholder="La frase de la letra que quieres destacar" />
+        </label>
+        <label htmlFor="song-story-editor">Lo que significa para mí</label>
+        <p className="editor-guidance">Cuenta qué te recuerda esta canción, cuándo te acompañó o por qué la has elegido. Es opcional: el bloque solo se verá cuando añadas texto.</p>
         {door?.challenge && <p className="editor-challenge-note">Reto del día: {door.challenge.title}. Se muestra antes del regalo y no se cambia al editar el título.</p>}
         <div className="format-toolbar" aria-label="Formato del mensaje">
           <button type="button" onClick={() => format("**")}>
@@ -725,9 +726,6 @@ function DayEditor({
           <button type="button" onClick={() => format("### ", "", true)}>
             Título
           </button>
-          <button type="button" onClick={() => format("> ", "", true)}>
-            Frase de la canción
-          </button>
           <button type="button" onClick={() => format("- ", "", true)}>
             Lista
           </button>
@@ -737,9 +735,10 @@ function DayEditor({
         </div>
         <textarea
           ref={textRef}
-          name="message"
+          id="song-story-editor"
           rows={8}
           value={message}
+          placeholder="Esta canción me acompaña desde…"
           onChange={(e) => setMessage(e.target.value)}
         />
         <label>

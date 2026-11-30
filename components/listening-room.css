@@ -21,6 +21,10 @@
 .song-quote small { display:block; color:#aef2e2; text-transform:uppercase; letter-spacing:.15em; font:12px Arial,sans-serif; margin-bottom:16px; }
 .song-quote blockquote { margin:0; color:#e9ecfa; font:italic clamp(20px,3.5vw,27px)/1.55 Georgia,serif; text-wrap:balance; white-space:pre-line; overflow-wrap:anywhere; }
 .mood-neon .song-quote blockquote { text-shadow:0 0 24px #aaa6f57a; }
+.song-story { margin:24px 0; padding:22px; border:1px solid #aaa6f54d; border-radius:16px; background:#080b1059; overflow-wrap:anywhere; }
+.song-story>h3 { margin:0 0 14px; color:inherit; font:500 22px/1.35 Georgia,serif; }
+.song-story .formatted-text p:last-child { margin-bottom:0; }
+@media(max-width:580px) { .song-story { padding:18px 16px; } }
 .mood-christmas .song-quote small { color:#e4b756; }
 @keyframes room-glow { to { filter:brightness(1.25); } }
 @keyframes room-snow { to { background-position:15px 100px,-10px 160px; } }
