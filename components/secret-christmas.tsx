@@ -55,7 +55,6 @@ export function SecretChristmas({ userId, preview, discovery }: {userId:number;p
     <Dialog open={notice} onOpenChange={setNotice}>
       <DialogContent viewportCentered className="secret-dialog secret-notice">
         <DialogHeader><Sparkles className="secret-spark" aria-hidden="true"/><DialogTitle>Un momento… quedaba una tarjeta.</DialogTitle><DialogDescription>Mira tu calendario :) Vuelve mañana.</DialogDescription></DialogHeader>
-        <button type="button" className="secret-primary" onClick={()=>{setNotice(false);if(status.available){setCopied(false);setGift(true);}}}>{status.available?"Vamos a verla":"Mañana volvemos"}</button>
       </DialogContent>
     </Dialog>
     <Dialog open={gift&&status.available} onOpenChange={setGift}>
